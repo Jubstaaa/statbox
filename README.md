@@ -217,7 +217,6 @@ See also:
 
 - [Privacy Policy](https://statbox.live/privacy)
 - [Terms of Use](https://statbox.live/terms)
-- [Contributing](./CONTRIBUTING.md)
 
 ## Repository
 
