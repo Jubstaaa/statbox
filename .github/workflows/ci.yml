@@ -23,43 +23,24 @@ env:
     IMAGE: ghcr.io/jubstaaa/statbox
 
 jobs:
-    check:
+    gate:
         if: ${{ github.event_name == 'pull_request' || inputs.run-check }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+        with:
+            node-version-file: package.json
+            env: |
+                RIOT_API_KEY=build-time-placeholder
+                NEXT_TELEMETRY_DISABLED=1
+
+    check:
+        needs: [gate]
+        if: ${{ !cancelled() && (github.event_name == 'pull_request' || inputs.run-check) }}
         runs-on: ubuntu-latest
-        timeout-minutes: 15
+        timeout-minutes: 2
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - name: Trivy (vulnerabilities, secrets, misconfiguration)
-              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-              env:
-                  TRIVY_INCLUDE_DEV_DEPS: true
-              with:
-                  scan-type: fs
-                  scan-ref: .
-                  scanners: vuln,secret,misconfig
-                  severity: HIGH,CRITICAL
-                  exit-code: '1'
-                  cache-dir: ${{ runner.temp }}/trivy
-            - uses: ./.github/actions/setup-bun
-            - run: bun run format:check
-            - run: bun run lint
-            - run: bun run typecheck
-            - run: bun run test
-            - run: bun run build
-              env:
-                  RIOT_API_KEY: build-time-placeholder
-                  NEXT_TELEMETRY_DISABLED: '1'
-            - run: bun run audit
-            - name: Dead code and unused dependencies (knip)
-              run: bun run knip
-            - name: Duplication (jscpd)
-              run: bun run jscpd
-            - name: Module graph (dependency-cruiser)
-              run: bun run depcruise
-            - name: actionlint
-              run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+            - env:
+                  GATE_RESULT: ${{ needs.gate.result }}
+              run: test "$GATE_RESULT" = success
 
     image:
         if: ${{ github.event_name == 'pull_request' }}
