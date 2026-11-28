@@ -25,7 +25,7 @@
         "format:check": "prettier --check .",
         "knip": "knip",
         "jscpd": "jscpd src",
-        "depcruise": "depcruise src next.config.ts",
+        "depcruise": "depcruise --config .dependency-cruiser.ts src next.config.ts",
         "smoke": "bun scripts/smoke.ts"
     },
     "knip": {
@@ -54,7 +54,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@jubstaa/config": "^3.3.0",
+        "@jubstaa/config": "^3.5.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
