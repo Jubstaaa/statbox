@@ -10,6 +10,7 @@
     "include": [
         "prettier.config.mts",
         "eslint.config.mts",
+        ".dependency-cruiser.ts",
         "next-env.d.ts",
         "**/*.ts",
         "**/*.tsx",

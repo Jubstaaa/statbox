@@ -1,4 +1,6 @@
-module.exports = {
+import type { IConfiguration } from 'dependency-cruiser'
+
+const config: IConfiguration = {
     extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
         {
@@ -37,3 +39,5 @@ module.exports = {
         exclude: { path: ['node_modules', '\\.next'] },
     },
 }
+
+export default config
