@@ -73,3 +73,5 @@ vendor/
 coverage/
 .cache/
 tmp/
+
+.claude

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
@@ -26,7 +26,7 @@ async function startServerOn(file: string, runtime = 'nodejs') {
 }
 
 describe('server startup', () => {
-    it('creates the cache schema so an empty data directory is healthy', async () => {
+    it('opens the cache so an empty data directory is healthy', async () => {
         const checkCacheHealth = await startServerOn('fresh.db')
 
         await expect(checkCacheHealth()).resolves.toBeUndefined()
@@ -45,8 +45,8 @@ describe('server startup', () => {
     })
 
     it('leaves the cache alone in the edge runtime', async () => {
-        const checkCacheHealth = await startServerOn('edge.db', 'edge')
+        await startServerOn('edge.db', 'edge')
 
-        await expect(checkCacheHealth()).rejects.toThrow()
+        expect(existsSync(join(dir, 'edge.db'))).toBe(false)
     })
 })

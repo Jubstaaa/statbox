@@ -1,4 +1,5 @@
-import { type Client, createClient } from '@libsql/client'
+import KeyvSqlite from '@keyv/sqlite'
+import Keyv from 'keyv'
 
 export interface Cache {
     get(key: string): Promise<unknown>
@@ -11,13 +12,14 @@ interface CacheSetOptions {
 
 const DEFAULT_TTL_SECONDS = 300
 
-const PRUNE_CHANCE = 0.02
+const PRUNE_INTERVAL_MS = 60_000
 
-let client: Client | undefined
-let schema: Promise<void> | undefined
+const HEALTH_KEY = 'health'
+
+let cache: Keyv<unknown> | undefined
 
 export async function checkCacheHealth(): Promise<void> {
-    await getClient().execute('SELECT 1 FROM cache LIMIT 1')
+    await openCache().has(HEALTH_KEY)
 }
 
 export function getCache({ namespace }: { namespace: string }): Cache {
@@ -26,17 +28,7 @@ export function getCache({ namespace }: { namespace: string }): Cache {
     return {
         async get(key) {
             try {
-                await initCacheSchema()
-
-                const result = await getClient().execute({
-                    args: [scoped(key), Date.now()],
-                    sql: 'SELECT value FROM cache WHERE key = ? AND expires_at > ?',
-                })
-                const value = result.rows[0]?.value
-
-                if (typeof value !== 'string') return undefined
-
-                return JSON.parse(value) as unknown
+                return await openCache().get(scoped(key))
             } catch (error) {
                 report(`get ${scoped(key)}`, error)
 
@@ -46,20 +38,15 @@ export function getCache({ namespace }: { namespace: string }): Cache {
 
         async set(key, value, options) {
             try {
-                await initCacheSchema()
-
                 const ttl = options?.ttl ?? DEFAULT_TTL_SECONDS
 
-                await getClient().execute({
-                    args: [
-                        scoped(key),
-                        JSON.stringify(value),
-                        Date.now() + ttl * 1000,
-                    ],
-                    sql: 'INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at',
-                })
+                if (ttl <= 0) {
+                    await openCache().delete(scoped(key))
 
-                if (Math.random() < PRUNE_CHANCE) await prune()
+                    return
+                }
+
+                await openCache().set(scoped(key), value, ttl * 1000)
             } catch (error) {
                 report(`set ${scoped(key)}`, error)
             }
@@ -67,38 +54,25 @@ export function getCache({ namespace }: { namespace: string }): Cache {
     }
 }
 
-export function initCacheSchema(): Promise<void> {
-    schema ??= (async () => {
-        const db = getClient()
-        await db.execute(
-            'CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at INTEGER NOT NULL)'
-        )
-        await db.execute(
-            'CREATE INDEX IF NOT EXISTS cache_expires_at ON cache (expires_at)'
-        )
-    })().catch((error: unknown) => {
-        schema = undefined
-        throw error
+function openCache(): Keyv<unknown> {
+    cache ??= new Keyv<unknown>({
+        store: new KeyvSqlite({
+            clearExpiredInterval: PRUNE_INTERVAL_MS,
+            driver: 'node:sqlite',
+            uri: toSqliteUri(
+                process.env.CACHE_DATABASE_URI ?? 'file:./statbox-cache.db'
+            ),
+        }),
+        throwOnErrors: true,
     })
 
-    return schema
-}
-
-function getClient(): Client {
-    client ??= createClient({
-        url: process.env.CACHE_DATABASE_URI ?? 'file:./statbox-cache.db',
-    })
-
-    return client
-}
-
-async function prune(): Promise<void> {
-    await getClient().execute({
-        args: [Date.now()],
-        sql: 'DELETE FROM cache WHERE expires_at <= ?',
-    })
+    return cache
 }
 
 function report(operation: string, error: unknown): void {
     console.error(`[cache] ${operation} failed:`, error)
+}
+
+function toSqliteUri(databaseUri: string): string {
+    return `sqlite://${databaseUri.replace(/^file:/, '')}`
 }
