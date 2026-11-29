@@ -1,4 +1,3 @@
-import { formatDuration } from 'date-fns'
 import { BarChart3, RefreshCw, Zap } from 'lucide-react'
 
 import type { FeatureCardItemProps } from '@/app/(main)/_components/feature-card'
@@ -12,6 +11,12 @@ import {
 } from '@/features/widget/widget.constants'
 
 const POLL_MINUTES = POLL_INTERVAL / 60_000
+
+const POLL_DURATION = new Intl.NumberFormat('en', {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'long',
+}).format(POLL_MINUTES)
 
 export const REFRESH_METRIC = `${POLL_MINUTES}m`
 
@@ -103,7 +108,7 @@ export const FEATURE_ITEMS: FeatureCardItemProps[] = [
     },
     {
         className: 'bg-win',
-        description: `Add the browser source once and let the widget refresh automatically every ${formatDuration({ minutes: POLL_MINUTES })}.`,
+        description: `Add the browser source once and let the widget refresh automatically every ${POLL_DURATION}.`,
         icon: RefreshCw,
         title: 'Set and forget',
     },
