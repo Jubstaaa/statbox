@@ -1,10 +1,10 @@
-import ProfileIcon from '@/features/widget/profile-icon'
+import ProfileIcon from '@/features/widget/parts/profile-icon'
 
-import type { ComputedData } from './widget.types'
+import type { ComputedData } from '../widget.types'
 
-import StripStat from './strip-stat'
-import { GAME_COLORS } from './widget.constants'
-import { formatTierRank, getMatchResultColors } from './widget.utils'
+import StripStat from '../parts/strip-stat'
+import { GAME_COLORS } from '../widget.constants'
+import { formatTierRank, getMatchResultColors } from '../widget.utils'
 
 export default function MinimalWidget({
     data,

@@ -11,7 +11,7 @@ import { z } from 'zod'
 import type { Region } from '@/lib/riot/riot.types'
 
 import Button from '@/components/button'
-import Input from '@/features/widget-generator/input'
+import Input from '@/components/input'
 
 import ConnectedAccountCard from './connected-account-card'
 import RegionPicker from './region-picker'
