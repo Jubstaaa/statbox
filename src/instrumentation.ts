@@ -1,10 +1,10 @@
 export async function register() {
     if (process.env.NEXT_RUNTIME !== 'nodejs') return
 
-    const { initCacheSchema } = await import('@/lib/cache')
+    const { checkCacheHealth } = await import('@/lib/cache')
     try {
-        await initCacheSchema()
+        await checkCacheHealth()
     } catch (error) {
-        console.error('[cache] could not create the schema at startup:', error)
+        console.error('[cache] could not open the cache at startup:', error)
     }
 }

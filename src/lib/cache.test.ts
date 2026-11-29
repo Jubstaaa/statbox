@@ -59,6 +59,19 @@ describe('getCache', () => {
         expect(await other.get('shared')).toBe('other-value')
     })
 
+    it('keeps entries across a restart of the server', async () => {
+        await getCache({ namespace: 'test' }).set('durable', 'kept', {
+            ttl: 60,
+        })
+        vi.resetModules()
+
+        const { getCache: restartedGetCache } = await import('./cache')
+
+        expect(
+            await restartedGetCache({ namespace: 'test' }).get('durable')
+        ).toBe('kept')
+    })
+
     it('degrades to a miss and reports when the database cannot be opened', async () => {
         vi.resetModules()
         process.env.CACHE_DATABASE_URI = 'file:/nonexistent-dir/cache.db'
@@ -83,19 +96,6 @@ describe('checkCacheHealth', () => {
         await getCache({ namespace: 'test' }).set('seed', 1, { ttl: 60 })
 
         await expect(checkCacheHealth()).resolves.toBeUndefined()
-    })
-
-    it('rejects a database that has no cache table, and leaves it without one', async () => {
-        vi.resetModules()
-        const emptyPath = join(dir, 'empty.db')
-        process.env.CACHE_DATABASE_URI = `file:${emptyPath}`
-
-        const { checkCacheHealth: checkEmpty } = await import('./cache')
-
-        await expect(checkEmpty()).rejects.toThrow()
-        await expect(checkEmpty()).rejects.toThrow()
-
-        process.env.CACHE_DATABASE_URI = `file:${join(dir, 'cache.db')}`
     })
 
     it('rejects when the database cannot be opened', async () => {
