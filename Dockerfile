@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ─── deps ────────────────────────────────────────────────────────────────
-# Alpine end to end: bun resolves the musl builds of sharp and libsql
-# (@libsql/linux-x64-musl ships a prebuild, so no compiler is needed), and the
-# node:alpine runner loads those same binaries at request time. Base images are
+# Alpine end to end: bun resolves the musl build of sharp, and the
+# node:alpine runner loads that same binary at request time. Base images are
 # pinned by digest (Renovate moves them), so a rebuild of the same commit
 # gets the same layers.
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS deps
@@ -48,7 +47,7 @@ COPY --from=build /app/public ./public
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# data/ holds the libsql cache file, .next/cache/images the optimizer's output for
+# data/ holds the SQLite cache file, .next/cache/images the optimizer's output for
 # the remote ddragon champion icons. Both are bind-mounted from the host.
 RUN mkdir -p /app/data /app/.next/cache/images \
     && chown -R nextjs:nodejs /app/data /app/.next/cache
