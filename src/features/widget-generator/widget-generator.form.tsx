@@ -1,131 +1,33 @@
 'use client'
 
-import type { ChangeEvent, SubmitEvent } from 'react'
-
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
-import { z } from 'zod'
-
-import type { Region } from '@/lib/riot/riot.types'
+import { useCallback } from 'react'
 
 import Button from '@/components/button'
 import Input from '@/components/input'
 
 import ConnectedAccountCard from './connected-account-card'
 import RegionPicker from './region-picker'
-import {
-    resolveSummoner,
-    summonerQueryOptions,
-    SummonerRequestError,
-} from './widget-generator.api'
-import {
-    type WidgetGeneratorFormErrors,
-    widgetGeneratorFormSchema,
-} from './widget-generator.form.schema'
-import { describeLookupError } from './widget-generator.messages'
-import { DEFAULT_BUILDER_SETTINGS } from './widget-generator.payload'
+import { useAccountLookup } from './use-account-lookup'
+import { useLookupForm } from './use-lookup-form'
+import { summonerQueryOptions } from './widget-generator.api'
 import {
     clearBuilderAccount,
-    saveBuilderAccount,
     useBuilderAccount,
 } from './widget-generator.storage'
 
 export default function WidgetGeneratorForm() {
     const router = useRouter()
-    const queryClient = useQueryClient()
-    const [name, setName] = useState('')
-    const [tag, setTag] = useState('')
-    const [region, setRegion] = useState<Region>('EUW')
-    const [formErrors, setFormErrors] = useState<WidgetGeneratorFormErrors>({})
     const account = useBuilderAccount()
+    const { isPending, lookUp, reset, submitError } = useAccountLookup()
+    const form = useLookupForm({ lookUp, reset })
 
     const connectedAccountQuery = useQuery(
         summonerQueryOptions(
             account && { puuid: account.puuid, ...account.settings }
         )
-    )
-
-    const resolveSummonerMutation = useMutation({
-        mutationFn: async (params: Parameters<typeof resolveSummoner>[0]) => {
-            const { puuid, region: resolvedRegion } =
-                await resolveSummoner(params)
-            const settings = {
-                ...DEFAULT_BUILDER_SETTINGS,
-                region: resolvedRegion,
-            }
-
-            await queryClient.query(
-                summonerQueryOptions({ puuid, ...settings })
-            )
-            saveBuilderAccount({ puuid, settings })
-        },
-        onError: error => {
-            if (!(error instanceof SummonerRequestError)) {
-                console.error(
-                    '[widget-generator] account lookup failed:',
-                    error
-                )
-            }
-        },
-        onSuccess: () => {
-            router.push('/create')
-        },
-    })
-    const { mutate: lookUpAccount, reset: resetLookup } =
-        resolveSummonerMutation
-    const submitError = resolveSummonerMutation.error
-        ? describeLookupError(resolveSummonerMutation.error)
-        : ''
-
-    const handleNameChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            setName(event.target.value)
-        },
-        []
-    )
-
-    const handleTagChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            setTag(event.target.value)
-        },
-        []
-    )
-
-    const createRegionSelectHandler = useCallback(
-        (value: Region) => () => {
-            setRegion(value)
-        },
-        []
-    )
-
-    const handleSubmit = useCallback(
-        (event: SubmitEvent<HTMLFormElement>) => {
-            event.preventDefault()
-
-            resetLookup()
-            const parsed = widgetGeneratorFormSchema.safeParse({ name, tag })
-
-            if (!parsed.success) {
-                const { fieldErrors } = z.flattenError(parsed.error)
-
-                setFormErrors({
-                    name: fieldErrors.name?.[0],
-                    tag: fieldErrors.tag?.[0],
-                })
-                return
-            }
-
-            setFormErrors({})
-
-            lookUpAccount({
-                name: parsed.data.name,
-                region,
-                tag: parsed.data.tag,
-            })
-        },
-        [lookUpAccount, name, region, resetLookup, tag]
     )
 
     const handleOpenBuilder = useCallback(() => {
@@ -140,8 +42,8 @@ export default function WidgetGeneratorForm() {
 
     const handleChangeAccount = useCallback(() => {
         clearBuilderAccount()
-        resetLookup()
-    }, [resetLookup])
+        reset()
+    }, [reset])
 
     if (account) {
         return (
@@ -155,25 +57,28 @@ export default function WidgetGeneratorForm() {
     }
 
     return (
-        <form className="w-full space-y-5" onSubmit={handleSubmit}>
+        <form className="w-full space-y-5" onSubmit={form.handleSubmit}>
             <div className="grid gap-3 sm:grid-cols-[1fr_112px]">
                 <Input
-                    error={formErrors.name}
+                    error={form.formErrors.name}
                     label="Game Name"
-                    onChange={handleNameChange}
+                    onChange={form.handleNameChange}
                     placeholder="Hide on bush"
-                    value={name}
+                    value={form.name}
                 />
                 <Input
-                    error={formErrors.tag}
+                    error={form.formErrors.tag}
                     label="Tag"
-                    onChange={handleTagChange}
+                    onChange={form.handleTagChange}
                     placeholder="EUW1"
-                    value={tag}
+                    value={form.tag}
                 />
             </div>
 
-            <RegionPicker onSelect={createRegionSelectHandler} value={region} />
+            <RegionPicker
+                onSelect={form.createRegionSelectHandler}
+                value={form.region}
+            />
 
             {submitError ? (
                 <p
@@ -183,12 +88,8 @@ export default function WidgetGeneratorForm() {
                 </p>
             ) : null}
 
-            <Button
-                disabled={resolveSummonerMutation.isPending}
-                fullWidth
-                size="lg"
-                type="submit">
-                {resolveSummonerMutation.isPending ? (
+            <Button disabled={isPending} fullWidth size="lg" type="submit">
+                {isPending ? (
                     <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
                         Checking account...

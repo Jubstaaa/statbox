@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
     alternates: { canonical: '/privacy' },
@@ -25,10 +26,7 @@ export default function PrivacyPage() {
                 </header>
 
                 <div className="text-text-muted space-y-6 text-sm leading-7">
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            What we process
-                        </h2>
+                    <PolicySection title="What we process">
                         <p>
                             StatBox sends Riot ID and region data to server-side
                             API routes in order to resolve an account and fetch
@@ -36,12 +34,8 @@ export default function PrivacyPage() {
                             history. Riot API requests are made on the server
                             only.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            What is stored in the browser
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="What is stored in the browser">
                         <p>
                             StatBox stores a connected account identifier (the
                             Riot <code>PUUID</code>) and builder preferences
@@ -50,12 +44,8 @@ export default function PrivacyPage() {
                             your last setup. Disconnecting the account in the
                             builder removes them.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            What is stored on the server
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="What is stored on the server">
                         <p>
                             To stay inside Riot&apos;s rate limits, the server
                             keeps Riot API answers in a cache on the
@@ -69,24 +59,16 @@ export default function PrivacyPage() {
                             can be rolled back; the newest three snapshots are
                             kept and older ones are deleted.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            Widget links
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="Widget links">
                         <p>
                             A widget link carries the account&apos;s PUUID,
                             region, and widget settings. Anyone who has the link
                             sees the same public ranked stats, so share it only
                             where you would show the widget itself.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            What we do not collect
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="What we do not collect">
                         <p>
                             StatBox does not require account registration and
                             does not intentionally collect passwords, payment
@@ -94,12 +76,8 @@ export default function PrivacyPage() {
                             public gameplay data available through Riot APIs for
                             the connected account flow.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            Third-party services
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="Third-party services">
                         <p>
                             Match, summoner, and ranked data come from Riot API
                             services. Cloudflare proxies every request to the
@@ -107,12 +85,8 @@ export default function PrivacyPage() {
                             and provides web analytics. The server keeps short
                             container logs of request errors.
                         </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-text mb-2 text-base font-bold">
-                            Contact
-                        </h2>
+                    </PolicySection>
+                    <PolicySection title="Contact">
                         <p>
                             For questions about this project, use the public
                             repository or contact the maintainer through{' '}
@@ -125,9 +99,24 @@ export default function PrivacyPage() {
                             </a>
                             .
                         </p>
-                    </section>
+                    </PolicySection>
                 </div>
             </div>
+        </section>
+    )
+}
+
+function PolicySection({
+    children,
+    title,
+}: {
+    children: ReactNode
+    title: string
+}) {
+    return (
+        <section>
+            <h2 className="text-text mb-2 text-base font-bold">{title}</h2>
+            {children}
         </section>
     )
 }
