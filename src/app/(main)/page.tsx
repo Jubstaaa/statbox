@@ -18,7 +18,7 @@ import {
     REFRESH_METRIC,
     STEPS,
     WIDGET_LAYOUTS,
-} from './landing.constants'
+} from './_content/landing'
 
 export const metadata: Metadata = {
     alternates: { canonical: '/' },

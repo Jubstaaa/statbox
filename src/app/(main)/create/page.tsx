@@ -4,7 +4,7 @@ import Badge from '@/app/(main)/_components/badge'
 import Button from '@/components/button'
 import Card from '@/components/card'
 import { useCreatePage } from '@/features/widget-generator/use-create-page'
-import PlayerSummary from '@/features/widget/player-summary'
+import PlayerSummary from '@/features/widget/parts/player-summary'
 
 import CreateError from './_components/create-error'
 import CreateLoader from './_components/create-loader'
