@@ -10,6 +10,8 @@ export const OG_IMAGE_SIZE = {
     width: 1200,
 } as const
 
+const FEATURE_PILLS = ['Session W/L', 'Live Rank & LP', 'Recent KDA']
+
 export function createOgImage({ subtitle, title }: OgImageOptions) {
     return new ImageResponse(
         <div
@@ -24,116 +26,132 @@ export function createOgImage({ subtitle, title }: OgImageOptions) {
                 padding: '64px',
                 width: '100%',
             }}>
+            <OgBrand />
+            <OgHeadline subtitle={subtitle} title={title} />
+            <OgFeaturePills />
+        </div>,
+        OG_IMAGE_SIZE
+    )
+}
+
+function OgBrand() {
+    return (
+        <div
+            style={{
+                alignItems: 'center',
+                display: 'flex',
+                gap: '20px',
+            }}>
             <div
                 style={{
                     alignItems: 'center',
+                    background:
+                        'linear-gradient(180deg, rgba(16,32,51,0.9) 0%, rgba(7,17,31,0.95) 100%)',
+                    border: '1px solid rgba(125, 211, 252, 0.28)',
+                    borderRadius: '24px',
+                    boxShadow: '0 12px 34px rgba(0,0,0,0.28)',
                     display: 'flex',
-                    gap: '20px',
+                    height: '88px',
+                    justifyContent: 'center',
+                    width: '88px',
                 }}>
                 <div
                     style={{
-                        alignItems: 'center',
-                        background:
-                            'linear-gradient(180deg, rgba(16,32,51,0.9) 0%, rgba(7,17,31,0.95) 100%)',
-                        border: '1px solid rgba(125, 211, 252, 0.28)',
-                        borderRadius: '24px',
-                        boxShadow: '0 12px 34px rgba(0,0,0,0.28)',
-                        display: 'flex',
-                        height: '88px',
-                        justifyContent: 'center',
-                        width: '88px',
-                    }}>
-                    <div
-                        style={{
-                            background: '#0ac8b9',
-                            borderRadius: '999px',
-                            boxShadow: '0 0 22px rgba(10,200,185,0.45)',
-                            height: '22px',
-                            width: '22px',
-                        }}
-                    />
-                </div>
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                    }}>
-                    <div
-                        style={{
-                            color: '#7dd3fc',
-                            display: 'flex',
-                            fontSize: '22px',
-                            fontWeight: 700,
-                            letterSpacing: '0.28em',
-                            textTransform: 'uppercase',
-                        }}>
-                        StatBox
-                    </div>
-                    <div
-                        style={{
-                            display: 'flex',
-                            fontSize: '24px',
-                            opacity: 0.78,
-                        }}>
-                        League of Legends OBS Widget
-                    </div>
-                </div>
+                        background: '#0ac8b9',
+                        borderRadius: '999px',
+                        boxShadow: '0 0 22px rgba(10,200,185,0.45)',
+                        height: '22px',
+                        width: '22px',
+                    }}
+                />
             </div>
-
             <div
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '18px',
-                    maxWidth: '840px',
+                    gap: '8px',
                 }}>
                 <div
                     style={{
+                        color: '#7dd3fc',
                         display: 'flex',
-                        fontSize: '74px',
-                        fontWeight: 900,
-                        letterSpacing: '-0.04em',
-                        lineHeight: 1,
+                        fontSize: '22px',
+                        fontWeight: 700,
+                        letterSpacing: '0.28em',
+                        textTransform: 'uppercase',
                     }}>
-                    {title}
+                    StatBox
                 </div>
                 <div
                     style={{
-                        color: '#adc4db',
                         display: 'flex',
-                        fontSize: '30px',
-                        lineHeight: 1.35,
+                        fontSize: '24px',
+                        opacity: 0.78,
                     }}>
-                    {subtitle}
+                    League of Legends OBS Widget
                 </div>
             </div>
+        </div>
+    )
+}
 
+function OgFeaturePills() {
+    return (
+        <div
+            style={{
+                alignItems: 'center',
+                display: 'flex',
+                gap: '16px',
+            }}>
+            {FEATURE_PILLS.map(item => (
+                <div
+                    key={item}
+                    style={{
+                        alignItems: 'center',
+                        background: 'rgba(16, 32, 51, 0.7)',
+                        border: '1px solid rgba(125, 211, 252, 0.18)',
+                        borderRadius: '999px',
+                        color: '#f7fbff',
+                        display: 'flex',
+                        fontSize: '22px',
+                        fontWeight: 700,
+                        padding: '14px 20px',
+                    }}>
+                    {item}
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function OgHeadline({ subtitle, title }: OgImageOptions) {
+    return (
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '18px',
+                maxWidth: '840px',
+            }}>
             <div
                 style={{
-                    alignItems: 'center',
                     display: 'flex',
-                    gap: '16px',
+                    fontSize: '74px',
+                    fontWeight: 900,
+                    letterSpacing: '-0.04em',
+                    lineHeight: 1,
                 }}>
-                {['Session W/L', 'Live Rank & LP', 'Recent KDA'].map(item => (
-                    <div
-                        key={item}
-                        style={{
-                            alignItems: 'center',
-                            background: 'rgba(16, 32, 51, 0.7)',
-                            border: '1px solid rgba(125, 211, 252, 0.18)',
-                            borderRadius: '999px',
-                            color: '#f7fbff',
-                            display: 'flex',
-                            fontSize: '22px',
-                            fontWeight: 700,
-                            padding: '14px 20px',
-                        }}>
-                        {item}
-                    </div>
-                ))}
+                {title}
             </div>
-        </div>,
-        OG_IMAGE_SIZE
+            <div
+                style={{
+                    color: '#adc4db',
+                    display: 'flex',
+                    fontSize: '30px',
+                    lineHeight: 1.35,
+                }}>
+                {subtitle}
+            </div>
+        </div>
     )
 }

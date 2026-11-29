@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import type { RankedQueue, RiotData, WidgetStyle } from '@/lib/riot/riot.types'
 
-import { TIER_COLORS } from '@/features/widget/widget.constants'
-
+import { resolveSettingsView, resolveTierColor } from './create-page.view'
 import { useHydrationReady } from './use-hydration-ready'
 import { summonerQueryOptions } from './widget-generator.api'
 import {
@@ -13,7 +12,6 @@ import {
     buildSessionTimestampFromTime,
     buildWidgetUrls,
     getCurrentDateTimeInputValue,
-    resolveSessionTimestamp,
     type SessionMode,
 } from './widget-generator.payload'
 import {
@@ -53,9 +51,8 @@ export function useCreatePage(): CreatePageState {
     const [settingsNotSaved, setSettingsNotSaved] = useState(false)
 
     const puuid = account?.puuid ?? null
-    const settings = account?.settings ?? null
-
-    const sessionTime = settings?.sessionTime ?? maxSessionTime
+    const { previewSession, queue, sessionMode, sessionTime, style } =
+        resolveSettingsView(account?.settings ?? null, maxSessionTime)
 
     useEffect(() => {
         if (storageReady && !account) router.replace('/')
@@ -75,10 +72,6 @@ export function useCreatePage(): CreatePageState {
                 : null,
         [account]
     )
-
-    const tierColor = summonerQuery.data
-        ? (TIER_COLORS[summonerQuery.data.tier] ?? TIER_COLORS.UNRANKED)
-        : TIER_COLORS.UNRANKED
 
     function updateSettings(change: Partial<BuilderSettings>) {
         if (!account) return
@@ -120,16 +113,16 @@ export function useCreatePage(): CreatePageState {
         isError: summonerQuery.isError,
         isLoading: summonerQuery.isLoading,
         maxSessionTime,
-        previewSession: settings ? resolveSessionTimestamp(settings) : null,
+        previewSession,
         puuid,
-        queue: settings?.queue ?? 'solo',
-        sessionMode: settings?.sessionMode ?? 'all-day',
+        queue,
+        sessionMode,
         sessionTime,
         settingsNotSaved,
         storageReady,
-        style: settings?.style ?? 'classic',
+        style,
         summonerData: summonerQuery.data ?? null,
-        tierColor,
+        tierColor: resolveTierColor(summonerQuery.data),
         updateSettings,
         urls,
     }
