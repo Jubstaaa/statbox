@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { create } from 'zustand'
 import { persist, type PersistStorage } from 'zustand/middleware'
 
-import { useHydrationReady } from '@/hooks/use-hydration-ready'
 import { puuidSchema } from '@/lib/riot/riot.schemas'
 
+import { useHydrationReady } from './use-hydration-ready'
 import {
     type BuilderSettings,
     builderSettingsSchema,

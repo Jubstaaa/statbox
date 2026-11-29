@@ -8,15 +8,11 @@ import CreateView from './page'
 
 const noop = () => undefined
 
-vi.mock('./use-create-page', () => ({
+vi.mock('@/features/widget-generator/use-create-page', () => ({
     useCreatePage: () => ({
-        createStyleSelectHandler: () => noop,
-        handleAllDaySession: noop,
-        handleChangeAccount: noop,
-        handleFlexQueue: noop,
-        handleFromTimeSession: noop,
-        handleSessionTimeChange: noop,
-        handleSoloQueue: noop,
+        changeAccount: noop,
+        changeSessionMode: noop,
+        changeSessionTime: noop,
         isError: false,
         isLoading: false,
         maxSessionTime: '2026-11-20T12:00',
@@ -42,6 +38,7 @@ vi.mock('./use-create-page', () => ({
             wins: 1,
         },
         tierColor: '#fff',
+        updateSettings: noop,
         urls: { widgetUrl: 'https://statbox.live/widget/x' },
     }),
 }))

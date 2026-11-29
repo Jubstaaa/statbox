@@ -1,12 +1,13 @@
-import type { ChangeEvent } from 'react'
-
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import type { RankedQueue, RiotData, WidgetStyle } from '@/lib/riot/riot.types'
 
-import { summonerQueryOptions } from '@/features/widget-generator/widget-generator.api'
+import { TIER_COLORS } from '@/features/widget/widget.constants'
+
+import { useHydrationReady } from './use-hydration-ready'
+import { summonerQueryOptions } from './widget-generator.api'
 import {
     type BuilderSettings,
     buildSessionTimestampFromTime,
@@ -14,25 +15,18 @@ import {
     getCurrentDateTimeInputValue,
     resolveSessionTimestamp,
     type SessionMode,
-} from '@/features/widget-generator/widget-generator.payload'
+} from './widget-generator.payload'
 import {
     clearBuilderAccount,
     updateBuilderSettings,
     useBuilderAccount,
-} from '@/features/widget-generator/widget-generator.storage'
-import { TIER_COLORS } from '@/features/widget/widget.constants'
-import { useHydrationReady } from '@/hooks/use-hydration-ready'
+} from './widget-generator.storage'
 
 interface CreatePageState {
-    createStyleSelectHandler: (value: WidgetStyle) => () => void
-
+    changeAccount: () => void
+    changeSessionMode: (mode: SessionMode) => void
+    changeSessionTime: (value: string) => void
     error: unknown
-    handleAllDaySession: () => void
-    handleChangeAccount: () => void
-    handleFlexQueue: () => void
-    handleFromTimeSession: () => void
-    handleSessionTimeChange: (event: ChangeEvent<HTMLInputElement>) => void
-    handleSoloQueue: () => void
     isError: boolean
     isLoading: boolean
     maxSessionTime: string
@@ -47,6 +41,7 @@ interface CreatePageState {
     style: WidgetStyle
     summonerData: null | RiotData
     tierColor: string
+    updateSettings: (change: Partial<BuilderSettings>) => void
     urls: null | ReturnType<typeof buildWidgetUrls>
 }
 
@@ -66,19 +61,6 @@ export function useCreatePage(): CreatePageState {
         if (storageReady && !account) router.replace('/')
     }, [account, router, storageReady])
 
-    const update = useCallback(
-        (change: Partial<BuilderSettings>) => {
-            if (!account) return
-
-            const saved = updateBuilderSettings(account.puuid, {
-                ...account.settings,
-                ...change,
-            })
-            setSettingsNotSaved(!saved)
-        },
-        [account]
-    )
-
     const summonerQuery = useQuery({
         ...summonerQueryOptions(
             account && { puuid: account.puuid, ...account.settings }
@@ -94,67 +76,51 @@ export function useCreatePage(): CreatePageState {
         [account]
     )
 
-    const previewSession = settings ? resolveSessionTimestamp(settings) : null
-
     const tierColor = summonerQuery.data
         ? (TIER_COLORS[summonerQuery.data.tier] ?? TIER_COLORS.UNRANKED)
         : TIER_COLORS.UNRANKED
 
-    const handleAllDaySession = useCallback(() => {
-        update({ sessionMode: 'all-day' })
-    }, [update])
+    function updateSettings(change: Partial<BuilderSettings>) {
+        if (!account) return
 
-    const handleFromTimeSession = useCallback(() => {
-        update({
-            sessionMode: 'from-time',
+        const saved = updateBuilderSettings(account.puuid, {
+            ...account.settings,
+            ...change,
+        })
+        setSettingsNotSaved(!saved)
+    }
+
+    function changeSessionMode(mode: SessionMode) {
+        if (mode === 'all-day') {
+            updateSettings({ sessionMode: mode })
+
+            return
+        }
+
+        updateSettings({
+            sessionMode: mode,
             sessionTime:
                 buildSessionTimestampFromTime(sessionTime) === null
                     ? getCurrentDateTimeInputValue()
                     : sessionTime,
         })
-    }, [sessionTime, update])
+    }
 
-    const handleSessionTimeChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            if (buildSessionTimestampFromTime(event.target.value) === null)
-                return
+    function changeSessionTime(value: string) {
+        if (buildSessionTimestampFromTime(value) === null) return
 
-            update({ sessionTime: event.target.value })
-        },
-        [update]
-    )
-
-    const handleChangeAccount = useCallback(() => {
-        clearBuilderAccount()
-    }, [])
-
-    const createStyleSelectHandler = useCallback(
-        (value: WidgetStyle) => () => {
-            update({ style: value })
-        },
-        [update]
-    )
-
-    const handleSoloQueue = useCallback(() => {
-        update({ queue: 'solo' })
-    }, [update])
-    const handleFlexQueue = useCallback(() => {
-        update({ queue: 'flex' })
-    }, [update])
+        updateSettings({ sessionTime: value })
+    }
 
     return {
-        createStyleSelectHandler,
+        changeAccount: clearBuilderAccount,
+        changeSessionMode,
+        changeSessionTime,
         error: summonerQuery.error,
-        handleAllDaySession,
-        handleChangeAccount,
-        handleFlexQueue,
-        handleFromTimeSession,
-        handleSessionTimeChange,
-        handleSoloQueue,
         isError: summonerQuery.isError,
         isLoading: summonerQuery.isLoading,
         maxSessionTime,
-        previewSession,
+        previewSession: settings ? resolveSessionTimestamp(settings) : null,
         puuid,
         queue: settings?.queue ?? 'solo',
         sessionMode: settings?.sessionMode ?? 'all-day',
@@ -164,6 +130,7 @@ export function useCreatePage(): CreatePageState {
         style: settings?.style ?? 'classic',
         summonerData: summonerQuery.data ?? null,
         tierColor,
+        updateSettings,
         urls,
     }
 }
