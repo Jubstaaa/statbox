@@ -1,7 +1,8 @@
 'use client'
 
 import { Check, Copy, X } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useCopyToClipboard } from 'usehooks-ts'
 
 import Button from '@/components/button'
 
@@ -21,6 +22,7 @@ const ANNOUNCEMENTS: Record<CopyState, string> = {
 }
 
 export default function CreateCopyButton({ text }: CopyButtonProps) {
+    const [, copy] = useCopyToClipboard()
     const [state, setState] = useState<CopyState>('idle')
 
     useEffect(() => {
@@ -35,17 +37,11 @@ export default function CreateCopyButton({ text }: CopyButtonProps) {
         }
     }, [state])
 
-    const handleCopy = useCallback(() => {
-        navigator.clipboard.writeText(text).then(
-            () => {
-                setState('copied')
-            },
-            (error: unknown) => {
-                console.error('[copy-button] clipboard write failed:', error)
-                setState('failed')
-            }
-        )
-    }, [text])
+    const handleCopy = () => {
+        void copy(text).then(copied => {
+            setState(copied ? 'copied' : 'failed')
+        })
+    }
 
     const Icon = { copied: Check, failed: X, idle: Copy }[state]
 
