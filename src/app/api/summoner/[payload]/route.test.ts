@@ -135,3 +135,24 @@ describe('GET /api/summoner/[payload]', () => {
         expect(log).toHaveBeenCalled()
     })
 })
+
+describe('GET /api/summoner/[payload] rate limit', () => {
+    it('answers 429 once one client exceeds the per-minute budget', async () => {
+        fetchRiotDataByPuuid.mockResolvedValue({ puuid: PUUID })
+        const statuses: number[] = []
+
+        for (let i = 0; i < 61; i += 1) {
+            const request = new NextRequest(
+                `https://statbox.live/api/summoner/${PUUID}?region=KR`,
+                { headers: { 'x-real-ip': '203.0.113.7' } }
+            )
+            const response = await GET(request, {
+                params: Promise.resolve({ payload: PUUID }),
+            })
+            statuses.push(response.status)
+        }
+
+        expect(statuses.slice(0, 60).every(status => status === 200)).toBe(true)
+        expect(statuses[60]).toBe(429)
+    })
+})

@@ -355,3 +355,22 @@ describe('resolvePuuidByRiotId', () => {
         })
     })
 })
+
+describe('fetchRiotDataByPuuid unknown accounts', () => {
+    it('remembers a 404 puuid so repeats cost no upstream call', async () => {
+        api.getAccountByPuuid.mockRejectedValue(notFound())
+        const { fetchRiotDataByPuuid } = await loadRiot()
+
+        await expect(
+            fetchRiotDataByPuuid(PUUID, 'KR', 'solo')
+        ).rejects.toMatchObject({ status: 404 })
+        await expect(
+            fetchRiotDataByPuuid(PUUID, 'KR', 'solo')
+        ).rejects.toMatchObject({ status: 404 })
+
+        expect(api.getAccountByPuuid).toHaveBeenCalledTimes(1)
+        expect(api.getSummoner).not.toHaveBeenCalled()
+        expect(api.getLeague).not.toHaveBeenCalled()
+        expect(api.listMatches).not.toHaveBeenCalled()
+    })
+})
