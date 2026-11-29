@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { FEATURE_ITEMS, REFRESH_METRIC } from './landing.constants'
+import { FEATURE_ITEMS, REFRESH_METRIC } from './landing'
 
 describe('landing copy', () => {
     it('states the refresh interval the widget actually polls at', () => {

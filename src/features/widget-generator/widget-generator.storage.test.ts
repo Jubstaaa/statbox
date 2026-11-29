@@ -8,7 +8,6 @@ import {
     clearBuilderAccount,
     getBuilderAccount,
     saveBuilderAccount,
-    subscribeToBuilderAccount,
     updateBuilderSettings,
 } from './widget-generator.storage'
 
@@ -27,11 +26,16 @@ const SETTINGS: BuilderSettings = {
 
 const storageSpies: { mockRestore: () => void }[] = []
 
+function syncFromOtherTab() {
+    window.dispatchEvent(new StorageEvent('storage'))
+}
+
 afterEach(() => {
     storageSpies.splice(0).forEach(spy => {
         spy.mockRestore()
     })
     vi.restoreAllMocks()
+    clearBuilderAccount()
     window.localStorage.clear()
 })
 
@@ -97,35 +101,17 @@ describe('builder account store', () => {
         )
     })
 
-    it('reads an account saved under the two old keys without writing', () => {
-        window.localStorage.setItem(LEGACY_PUUID_KEY, PUUID)
-        window.localStorage.setItem(
-            LEGACY_SETTINGS_KEY,
-            JSON.stringify(SETTINGS)
-        )
-        const setItem = vi.spyOn(window.localStorage, 'setItem')
-        const removeItem = vi.spyOn(window.localStorage, 'removeItem')
-        storageSpies.push(setItem, removeItem)
-
-        expect(getBuilderAccount()).toEqual({
-            puuid: PUUID,
-            settings: SETTINGS,
-        })
-        expect(setItem).not.toHaveBeenCalled()
-        expect(removeItem).not.toHaveBeenCalled()
-    })
-
-    it('moves an account saved under the two old keys into one record once subscribed', () => {
+    it('moves an account saved under the two old keys into one record when the store loads', async () => {
         window.localStorage.setItem(LEGACY_PUUID_KEY, PUUID)
         window.localStorage.setItem(
             LEGACY_SETTINGS_KEY,
             JSON.stringify(SETTINGS)
         )
 
-        const unsubscribe = subscribeToBuilderAccount(() => undefined)
-        unsubscribe()
+        vi.resetModules()
+        const store = await import('./widget-generator.storage')
 
-        expect(getBuilderAccount()).toEqual({
+        expect(store.getBuilderAccount()).toEqual({
             puuid: PUUID,
             settings: SETTINGS,
         })
@@ -134,6 +120,21 @@ describe('builder account store', () => {
         expect(
             JSON.parse(window.localStorage.getItem(ACCOUNT_KEY) ?? '')
         ).toEqual({ puuid: PUUID, settings: SETTINGS })
+    })
+
+    it('loads an account that an older release stored as a bare record', async () => {
+        window.localStorage.setItem(
+            ACCOUNT_KEY,
+            JSON.stringify({ puuid: PUUID, settings: SETTINGS })
+        )
+
+        vi.resetModules()
+        const store = await import('./widget-generator.storage')
+
+        expect(store.getBuilderAccount()).toEqual({
+            puuid: PUUID,
+            settings: SETTINGS,
+        })
     })
 
     describe('when the browser refuses the migration write', () => {
@@ -164,7 +165,6 @@ describe('builder account store', () => {
                 .spyOn(console, 'warn')
                 .mockImplementation(() => undefined)
             const store = await loadStore()
-            store.subscribeToBuilderAccount(() => undefined)()
 
             expect(store.getBuilderAccount()).toEqual({
                 puuid: PUUID,
@@ -181,7 +181,6 @@ describe('builder account store', () => {
             const refusal = seedLegacyAccountAndRefuseWrites()
             vi.spyOn(console, 'warn').mockImplementation(() => undefined)
             const store = await loadStore()
-            store.getBuilderAccount()
             refusal.mockRestore()
 
             store.clearBuilderAccount()
@@ -193,6 +192,7 @@ describe('builder account store', () => {
 
     it('has no account when the old keys hold a PUUID without settings, so no region is guessed', () => {
         window.localStorage.setItem(LEGACY_PUUID_KEY, PUUID)
+        syncFromOtherTab()
 
         expect(getBuilderAccount()).toBeNull()
     })
@@ -206,12 +206,14 @@ describe('builder account store', () => {
         ],
     ])('has no account for %s', (_, record) => {
         window.localStorage.setItem(ACCOUNT_KEY, JSON.stringify(record))
+        syncFromOtherTab()
 
         expect(getBuilderAccount()).toBeNull()
     })
 
     it('has no account for an unparseable record', () => {
         window.localStorage.setItem(ACCOUNT_KEY, '{')
+        syncFromOtherTab()
 
         expect(getBuilderAccount()).toBeNull()
     })
@@ -225,17 +227,22 @@ describe('builder account store', () => {
         expect(getBuilderAccount()).toBeNull()
     })
 
-    it('notifies subscribers on every write', () => {
-        const listener = vi.fn()
-        const unsubscribe = subscribeToBuilderAccount(listener)
+    it('follows another tab that saves or clears the account', () => {
+        window.localStorage.setItem(
+            ACCOUNT_KEY,
+            JSON.stringify({ puuid: PUUID, settings: SETTINGS })
+        )
+        syncFromOtherTab()
 
-        saveBuilderAccount({ puuid: PUUID, settings: SETTINGS })
-        updateBuilderSettings(PUUID, SETTINGS)
-        clearBuilderAccount()
-        unsubscribe()
-        saveBuilderAccount({ puuid: PUUID, settings: SETTINGS })
+        expect(getBuilderAccount()).toEqual({
+            puuid: PUUID,
+            settings: SETTINGS,
+        })
 
-        expect(listener).toHaveBeenCalledTimes(3)
+        window.localStorage.removeItem(ACCOUNT_KEY)
+        syncFromOtherTab()
+
+        expect(getBuilderAccount()).toBeNull()
     })
 
     it('only updates the settings of the account they were made for', () => {
@@ -258,6 +265,7 @@ describe('builder account store', () => {
             })
         )
         vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+        syncFromOtherTab()
 
         expect(getBuilderAccount()).toBeNull()
     })

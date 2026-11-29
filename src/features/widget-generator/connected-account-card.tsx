@@ -4,7 +4,7 @@ import type { RiotData } from '@/lib/riot/riot.types'
 
 import Button from '@/components/button'
 import Card from '@/components/card'
-import PlayerSummary from '@/features/widget/player-summary'
+import PlayerSummary from '@/features/widget/parts/player-summary'
 import { TIER_COLORS } from '@/features/widget/widget.constants'
 
 import { describeSavedAccountError } from './widget-generator.messages'

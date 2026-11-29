@@ -1,6 +1,8 @@
-import { useSyncExternalStore } from 'react'
 import { z } from 'zod'
+import { create } from 'zustand'
+import { persist, type PersistStorage } from 'zustand/middleware'
 
+import { useHydrationReady } from '@/hooks/use-hydration-ready'
 import { puuidSchema } from '@/lib/riot/riot.schemas'
 
 import {
@@ -11,6 +13,10 @@ import {
 interface BuilderAccount {
     puuid: string
     settings: BuilderSettings
+}
+
+interface BuilderState {
+    account: BuilderAccount | null
 }
 
 const ACCOUNT_STORAGE_KEY = 'statbox.builder.account'
@@ -30,6 +36,107 @@ export class BuilderStorageError extends Error {
     }
 }
 
+let reportedBlockedStorage = false
+let writeFailure: undefined | { cause: unknown }
+
+const accountStorage: PersistStorage<BuilderState> = {
+    getItem: () => {
+        const account = readAccount()
+
+        return account === null ? null : { state: { account } }
+    },
+    removeItem: () => {
+        try {
+            window.localStorage.removeItem(ACCOUNT_STORAGE_KEY)
+            window.localStorage.removeItem(LEGACY_PUUID_STORAGE_KEY)
+            window.localStorage.removeItem(LEGACY_SETTINGS_STORAGE_KEY)
+        } catch (error) {
+            console.error('[builder] could not clear the saved account:', error)
+        }
+    },
+    setItem: (name, { state: { account } }) => {
+        if (account === null) {
+            accountStorage.removeItem(name)
+
+            return
+        }
+
+        try {
+            window.localStorage.setItem(name, JSON.stringify(account))
+        } catch (cause) {
+            writeFailure = { cause }
+        }
+    },
+}
+
+const useBuilderStore = create<BuilderState>()(
+    persist((): BuilderState => ({ account: null }), {
+        name: ACCOUNT_STORAGE_KEY,
+        storage: accountStorage,
+    })
+)
+
+export function clearBuilderAccount() {
+    useBuilderStore.setState({ account: null })
+}
+
+export function getBuilderAccount(): BuilderAccount | null {
+    return useBuilderStore.getState().account
+}
+
+export function saveBuilderAccount(account: BuilderAccount) {
+    const failure = write(account)
+
+    if (failure) throw new BuilderStorageError(failure.cause)
+}
+
+export function updateBuilderSettings(
+    puuid: string,
+    settings: BuilderSettings
+): boolean {
+    if (getBuilderAccount()?.puuid !== puuid) return false
+
+    const failure = write({ puuid, settings })
+
+    if (failure) {
+        console.error('[builder] could not store the settings:', failure.cause)
+
+        return false
+    }
+
+    return true
+}
+
+export function useBuilderAccount() {
+    const ready = useHydrationReady()
+    const account = useBuilderStore(state => state.account)
+
+    return ready ? account : null
+}
+
+function consumeWriteFailure() {
+    const failure = writeFailure
+    writeFailure = undefined
+
+    return failure
+}
+
+function migrateLegacyAccount(storage: Storage, account: BuilderAccount) {
+    try {
+        storage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(account))
+        storage.removeItem(LEGACY_PUUID_STORAGE_KEY)
+        storage.removeItem(LEGACY_SETTINGS_STORAGE_KEY)
+    } catch (error) {
+        reportBlockedStorage(error)
+    }
+}
+
+function parseAccount(value: unknown): BuilderAccount | null {
+    const parsed = builderAccountSchema.safeParse(value)
+
+    return parsed.success ? parsed.data : null
+}
+
 function parseJson(raw: null | string): unknown {
     if (raw === null) return null
     try {
@@ -39,121 +146,22 @@ function parseJson(raw: null | string): unknown {
     }
 }
 
-const listeners = new Set<() => void>()
-let snapshot: undefined | { account: BuilderAccount | null; key: null | string }
-let reportedBlockedStorage = false
-
-export function clearBuilderAccount() {
-    try {
-        window.localStorage.removeItem(ACCOUNT_STORAGE_KEY)
-        window.localStorage.removeItem(LEGACY_PUUID_STORAGE_KEY)
-        window.localStorage.removeItem(LEGACY_SETTINGS_STORAGE_KEY)
-    } catch (error) {
-        console.error('[builder] could not clear the saved account:', error)
-    } finally {
-        notify()
-    }
-}
-
-export function getBuilderAccount(): BuilderAccount | null {
+function readAccount(): BuilderAccount | null {
     if (typeof window === 'undefined') return null
 
-    const key = readStorage()
-
-    if (snapshot?.key !== key) {
-        const parsed = builderAccountSchema.safeParse(parseJson(key))
-        snapshot = { account: parsed.success ? parsed.data : null, key }
-    }
-
-    return snapshot.account
-}
-
-export function saveBuilderAccount({ puuid, settings }: BuilderAccount) {
-    try {
-        window.localStorage.setItem(
-            ACCOUNT_STORAGE_KEY,
-            JSON.stringify({ puuid, settings })
-        )
-    } catch (error) {
-        throw new BuilderStorageError(error)
-    } finally {
-        notify()
-    }
-}
-
-export function subscribeToBuilderAccount(listener: () => void) {
-    migrateLegacyAccount()
-    listeners.add(listener)
-
-    window.addEventListener('storage', listener)
-
-    return () => {
-        listeners.delete(listener)
-        window.removeEventListener('storage', listener)
-    }
-}
-
-export function updateBuilderSettings(
-    puuid: string,
-    settings: BuilderSettings
-): boolean {
-    if (getBuilderAccount()?.puuid !== puuid) return false
-
-    try {
-        window.localStorage.setItem(
-            ACCOUNT_STORAGE_KEY,
-            JSON.stringify({ puuid, settings })
-        )
-    } catch (error) {
-        console.error('[builder] could not store the settings:', error)
-        return false
-    }
-
-    notify()
-    return true
-}
-
-export function useBuilderAccount() {
-    return useSyncExternalStore(
-        subscribeToBuilderAccount,
-        getBuilderAccount,
-        () => null
-    )
-}
-
-function migrateLegacyAccount() {
     try {
         const storage = window.localStorage
-        if (storage.getItem(ACCOUNT_STORAGE_KEY) !== null) return
+        const raw = storage.getItem(ACCOUNT_STORAGE_KEY)
 
-        const record = readLegacyRecord(storage)
-        if (record === null) return
+        if (raw !== null) return parseAccount(parseJson(raw))
 
-        storage.setItem(ACCOUNT_STORAGE_KEY, record)
-        storage.removeItem(LEGACY_PUUID_STORAGE_KEY)
-        storage.removeItem(LEGACY_SETTINGS_STORAGE_KEY)
-    } catch (error) {
-        reportBlockedStorage(error)
-    }
-}
+        const legacy = parseAccount({
+            puuid: storage.getItem(LEGACY_PUUID_STORAGE_KEY),
+            settings: parseJson(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)),
+        })
+        if (legacy) migrateLegacyAccount(storage, legacy)
 
-function notify() {
-    for (const listener of listeners) listener()
-}
-
-function readLegacyRecord(storage: Storage): null | string {
-    const puuid = storage.getItem(LEGACY_PUUID_STORAGE_KEY)
-    const settings = parseJson(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY))
-    const parsed = builderAccountSchema.safeParse({ puuid, settings })
-
-    return parsed.success ? JSON.stringify(parsed.data) : null
-}
-
-function readStorage(): null | string {
-    try {
-        const storage = window.localStorage
-
-        return storage.getItem(ACCOUNT_STORAGE_KEY) ?? readLegacyRecord(storage)
+        return legacy
     } catch (error) {
         reportBlockedStorage(error)
 
@@ -165,4 +173,24 @@ function reportBlockedStorage(error: unknown) {
     if (reportedBlockedStorage) return
     reportedBlockedStorage = true
     console.warn('[builder] browser storage is unavailable:', error)
+}
+
+function write(account: BuilderAccount) {
+    const previous = getBuilderAccount()
+    consumeWriteFailure()
+    useBuilderStore.setState({ account })
+
+    const failure = consumeWriteFailure()
+    if (failure) {
+        useBuilderStore.setState({ account: previous })
+        consumeWriteFailure()
+    }
+
+    return failure
+}
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', () => {
+        useBuilderStore.setState({ account: readAccount() })
+    })
 }

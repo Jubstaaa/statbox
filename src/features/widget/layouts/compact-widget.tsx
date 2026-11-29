@@ -1,14 +1,14 @@
-import ChampionIcon from '@/features/widget/champion-icon'
-import ProfileIcon from '@/features/widget/profile-icon'
+import ChampionIcon from '@/features/widget/parts/champion-icon'
+import ProfileIcon from '@/features/widget/parts/profile-icon'
 
-import type { ComputedData } from './widget.types'
+import type { ComputedData } from '../widget.types'
 
-import FooterMark from './footer-mark'
-import MetricTile from './metric-tile'
-import ScoreBox from './score-box'
-import SectionLabel from './section-label'
-import { GAME_COLORS } from './widget.constants'
-import { formatTierRank } from './widget.utils'
+import FooterMark from '../parts/footer-mark'
+import MetricTile from '../parts/metric-tile'
+import ScoreBox from '../parts/score-box'
+import SectionLabel from '../parts/section-label'
+import { GAME_COLORS } from '../widget.constants'
+import { formatTierRank, tierWashStyle } from '../widget.utils'
 
 export default function CompactWidget({
     avgAssists,
@@ -27,9 +27,12 @@ export default function CompactWidget({
         <div className="border-border-hover w-[260px] overflow-hidden rounded-[22px] border border-white/10 bg-[linear-gradient(165deg,rgba(16,32,51,0.68)_0%,rgba(7,17,31,0.42)_100%)] shadow-[0_18px_48px_rgba(0,0,0,0.3)] backdrop-blur-md">
             <div
                 className="border-border border-b border-white/10 px-[14px] py-[14px]"
-                style={{
-                    background: `radial-gradient(circle at top, ${tierColor}24, transparent 58%), linear-gradient(180deg, rgba(16,32,51,0.62) 0%, rgba(11,23,39,0.4) 100%)`,
-                }}>
+                style={tierWashStyle(tierColor, {
+                    alpha: '24',
+                    origin: 'top',
+                    stop: '58%',
+                    topOpacity: '0.62',
+                })}>
                 <div className="mb-[10px] flex items-center gap-2">
                     <ProfileIcon
                         borderColor={`${tierColor}70`}
