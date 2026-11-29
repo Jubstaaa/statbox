@@ -1,4 +1,3 @@
-import { format, parse, startOfToday } from 'date-fns'
 import {
     compressToEncodedURIComponent,
     decompressFromEncodedURIComponent,
@@ -41,8 +40,6 @@ export const DEFAULT_BUILDER_SETTINGS = {
 } as const satisfies Omit<BuilderSettings, 'region'>
 
 type WidgetRoutePayload = BuilderSettings & { puuid: string }
-
-const DATETIME_LOCAL_FORMAT = "yyyy-MM-dd'T'HH:mm"
 
 const MAX_PAYLOAD_LENGTH = 512
 const MAX_DECOMPRESSED_LENGTH = 1024
@@ -98,7 +95,9 @@ export function buildSessionTimestampFromTime(value: string) {
 
     if (!sessionClockTimeSchema.safeParse(value).success) return null
 
-    return clampSessionTimestamp(parse(value, 'HH:mm', new Date()).getTime())
+    const [hours = 0, minutes = 0] = value.split(':').map(Number)
+
+    return clampSessionTimestamp(todayAt(hours, minutes))
 }
 
 export function buildWidgetUrls({
@@ -126,7 +125,10 @@ export function buildWidgetUrls({
 }
 
 export function getCurrentDateTimeInputValue() {
-    return format(new Date(), DATETIME_LOCAL_FORMAT)
+    const now = new Date()
+    const localNow = now.getTime() - now.getTimezoneOffset() * 60_000
+
+    return new Date(localNow).toISOString().slice(0, 16)
 }
 
 export function parseWidgetTarget(
@@ -174,9 +176,13 @@ export function resolveSessionTimestamp({
             ? buildSessionTimestampFromTime(sessionTime)
             : null
 
-    return fromTime ?? startOfToday().getTime()
+    return fromTime ?? todayAt(0, 0)
 }
 
 function clampSessionTimestamp(timestamp: number) {
     return Math.min(timestamp, Date.now())
+}
+
+function todayAt(hours: number, minutes: number) {
+    return new Date().setHours(hours, minutes, 0, 0)
 }
