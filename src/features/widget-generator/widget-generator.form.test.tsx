@@ -8,6 +8,7 @@ import { createQueryClient } from '@/lib/query-client'
 
 import WidgetGeneratorForm from './widget-generator.form'
 import {
+    clearBuilderAccount,
     getBuilderAccount,
     saveBuilderAccount,
 } from './widget-generator.storage'
@@ -90,6 +91,7 @@ afterEach(() => {
     })
     cleanup()
     vi.unstubAllGlobals()
+    clearBuilderAccount()
     window.localStorage.clear()
     push.mockClear()
 })

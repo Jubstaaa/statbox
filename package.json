@@ -35,9 +35,10 @@
         ]
     },
     "dependencies": {
-        "@libsql/client": "^0.18.0",
+        "@keyv/sqlite": "^6.1.0",
         "@tanstack/react-query": "^5.108.1",
         "clsx": "^2.1.1",
+        "keyv": "^6.1.0",
         "lucide-react": "^1.76.0",
         "lz-string": "^1.5.0",
         "next": "16.4.6",
@@ -51,10 +52,11 @@
         "simple-icons": "^16.38.0",
         "tailwind-merge": "^3.7.0",
         "twisted": "1.83.0",
-        "zod": "^4.6.7"
+        "zod": "^4.6.7",
+        "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "^3.5.1",
+        "@jubstaa/config": "^3.7.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
