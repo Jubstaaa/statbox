@@ -5,8 +5,8 @@ import {
     jsonResponse,
     riotFailureResponse,
 } from '@/app/api/summoner/_lib/responses'
-import { parseWidgetTarget } from '@/features/widget-generator/widget-generator.payload'
 import { fetchRiotDataByPuuid } from '@/lib/riot/riot'
+import { summonerQuerySchema } from '@/lib/widget-link'
 
 const CACHE_CONTROL = 'public, max-age=60, s-maxage=60'
 
@@ -15,9 +15,16 @@ export async function GET(
     ctx: RouteContext<'/api/summoner/[payload]'>
 ) {
     const { payload } = await ctx.params
-    const target = parseWidgetTarget(payload, request.nextUrl.searchParams)
+    const { searchParams } = request.nextUrl
+    const parsed = summonerQuerySchema.safeParse({
+        puuid: payload,
+        queue: searchParams.get('queue') ?? undefined,
+        region: searchParams.get('region'),
+    })
 
-    if (!target) return errorResponse(400, 'Invalid parameters')
+    if (!parsed.success) return errorResponse(400, 'Invalid parameters')
+
+    const target = parsed.data
 
     try {
         const data = await fetchRiotDataByPuuid(

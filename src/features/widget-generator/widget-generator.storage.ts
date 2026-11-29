@@ -3,12 +3,9 @@ import { create } from 'zustand'
 import { persist, type PersistStorage } from 'zustand/middleware'
 
 import { puuidSchema } from '@/lib/riot/riot.schemas'
+import { type BuilderSettings, builderSettingsSchema } from '@/lib/widget-link'
 
 import { useHydrationReady } from './use-hydration-ready'
-import {
-    type BuilderSettings,
-    builderSettingsSchema,
-} from './widget-generator.payload'
 
 interface BuilderAccount {
     puuid: string

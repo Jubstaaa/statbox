@@ -3,9 +3,9 @@ import { NextRequest } from 'next/server'
 import { GenericError } from 'twisted'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { buildWidgetUrls } from '@/features/widget-generator/widget-generator.payload'
-import { buildOverlongValidSegment } from '@/features/widget-generator/widget-generator.payload.fixtures'
 import { RiotRateLimitedError } from '@/lib/riot/riot.errors'
+import { buildWidgetUrl } from '@/lib/widget-link'
+import { buildOverlongValidSegment } from '@/lib/widget-link.fixtures'
 
 import { GET } from './route'
 
@@ -50,22 +50,23 @@ describe('GET /api/summoner/[payload]', () => {
         expect(fetchRiotDataByPuuid).toHaveBeenCalledWith(PUUID, 'EUW', 'solo')
     })
 
-    it('reads puuid, region and queue from a widget payload', async () => {
-        fetchRiotDataByPuuid.mockResolvedValue({ puuid: PUUID })
-        const { widgetUrl } = buildWidgetUrls({
-            puuid: PUUID,
-            queue: 'flex',
-            region: 'TR',
-            sessionMode: 'all-day',
-            sessionTime: null,
-            style: 'compact',
-        })
-        const payload = widgetUrl.split('/widget/')[1] ?? ''
+    it('does not accept a widget payload in place of a PUUID', async () => {
+        const widgetUrl = buildWidgetUrl(
+            {
+                puuid: PUUID,
+                queue: 'flex',
+                region: 'TR',
+                sessionMode: 'all-day',
+                sessionTime: null,
+                style: 'compact',
+            },
+            'https://statbox.live'
+        )
 
-        const response = await call(payload)
+        const response = await call(widgetUrl.split('/widget/')[1] ?? '')
 
-        expect(response.status).toBe(200)
-        expect(fetchRiotDataByPuuid).toHaveBeenCalledWith(PUUID, 'TR', 'flex')
+        expect(response.status).toBe(400)
+        expect(fetchRiotDataByPuuid).not.toHaveBeenCalled()
     })
 
     it.each([

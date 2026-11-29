@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { buildWidgetUrls } from '@/features/widget-generator/widget-generator.payload'
+import { buildWidgetUrl } from '@/lib/widget-link'
 
 import { resolveWidgetTarget } from './widget-target'
 
@@ -27,14 +27,17 @@ function resolve(segment: string, query = '') {
 
 describe('resolveWidgetTarget', () => {
     it('reads every setting from a widget payload', () => {
-        const { widgetUrl } = buildWidgetUrls({
-            puuid: PUUID,
-            queue: 'flex',
-            region: 'KR',
-            sessionMode: 'from-time',
-            sessionTime: '2026-11-20T09:30',
-            style: 'topbar',
-        })
+        const widgetUrl = buildWidgetUrl(
+            {
+                puuid: PUUID,
+                queue: 'flex',
+                region: 'KR',
+                sessionMode: 'from-time',
+                sessionTime: '2026-11-20T09:30',
+                style: 'topbar',
+            },
+            'https://statbox.live'
+        )
 
         expect(resolve(widgetUrl.split('/widget/')[1] ?? '')).toEqual({
             session: new Date(2026, 10, 20, 9, 30).getTime(),
@@ -44,14 +47,17 @@ describe('resolveWidgetTarget', () => {
     })
 
     it('rolls an all-day session over at midnight', () => {
-        const { widgetUrl } = buildWidgetUrls({
-            puuid: PUUID,
-            queue: 'solo',
-            region: 'EUW',
-            sessionMode: 'all-day',
-            sessionTime: null,
-            style: 'classic',
-        })
+        const widgetUrl = buildWidgetUrl(
+            {
+                puuid: PUUID,
+                queue: 'solo',
+                region: 'EUW',
+                sessionMode: 'all-day',
+                sessionTime: null,
+                style: 'classic',
+            },
+            'https://statbox.live'
+        )
         const { getSession } = resolveWidgetTarget(
             widgetUrl.split('/widget/')[1] ?? '',
             new URLSearchParams()
