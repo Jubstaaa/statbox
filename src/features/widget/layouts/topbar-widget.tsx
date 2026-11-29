@@ -1,9 +1,9 @@
 import { cn } from '@/lib/cn'
 import { RECENT_MATCHES_DISPLAY_COUNT } from '@/lib/riot/riot.constants'
 
-import type { ComputedData } from './widget.types'
+import type { ComputedData } from '../widget.types'
 
-import { formatTierRank } from './widget.utils'
+import { formatTierRank } from '../widget.utils'
 
 export default function TopbarWidget({
     data,

@@ -1,4 +1,4 @@
-import { createOgImage, OG_IMAGE_SIZE } from '@/lib/og/og-image'
+import { createOgImage, OG_IMAGE_SIZE } from '@/features/og/og-card'
 
 export const alt = 'StatBox - OBS widget for League of Legends streamers'
 export const contentType = 'image/png'
