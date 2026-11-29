@@ -45,6 +45,7 @@ afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
     vi.clearAllMocks()
+    clearBuilderAccount()
     window.localStorage.clear()
 })
 
