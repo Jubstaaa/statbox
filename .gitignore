@@ -47,6 +47,7 @@ next-env.d.ts
 # ── GSD baseline (auto-generated) ──
 .gsd
 .gsd-id
+.mcp.json
 .bg-shell/
 Thumbs.db
 *.swp
