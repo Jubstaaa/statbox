@@ -8,6 +8,7 @@ import {
     getMatchResultColors,
     getWidgetHeight,
     getWidgetWidth,
+    tierWashStyle,
 } from './widget.utils'
 
 describe('formatTierRank', () => {
@@ -182,5 +183,21 @@ describe('computeWidgetData', () => {
         })
 
         expect(result.recent).toHaveLength(5)
+    })
+})
+
+describe('tierWashStyle', () => {
+    it('builds the tier-coloured header wash the layouts used inline', () => {
+        expect(
+            tierWashStyle('#74b7ff', {
+                alpha: '28',
+                origin: 'top left',
+                stop: '42%',
+                topOpacity: '0.66',
+            })
+        ).toEqual({
+            background:
+                'radial-gradient(circle at top left, #74b7ff28, transparent 42%), linear-gradient(180deg, rgba(16,32,51,0.66) 0%, rgba(11,23,39,0.4) 100%)',
+        })
     })
 })

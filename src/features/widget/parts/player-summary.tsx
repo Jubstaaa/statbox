@@ -1,9 +1,9 @@
 import type { RiotData } from '@/lib/riot/riot.types'
 
-import ProfileIcon from '@/features/widget/profile-icon'
+import ProfileIcon from '@/features/widget/parts/profile-icon'
 import { cn } from '@/lib/cn'
 
-import { formatTierRank } from './widget.utils'
+import { formatTierRank } from '../widget.utils'
 
 interface PlayerSummaryProps {
     data: RiotData

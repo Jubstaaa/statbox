@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 import type { Region } from '@/lib/riot/riot.types'
 
-import Chip from '@/features/widget-generator/chip'
+import Chip from '@/components/chip'
 
 import { BUILDER_REGIONS } from './widget-generator.constants'
 

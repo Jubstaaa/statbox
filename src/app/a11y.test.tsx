@@ -10,13 +10,13 @@ import { metadata as privacyMetadata } from '@/app/(main)/privacy/page'
 import { metadata as termsMetadata } from '@/app/(main)/terms/page'
 import GlobalError from '@/app/global-error'
 import NotFound from '@/app/not-found'
-import Chip from '@/features/widget-generator/chip'
-import Input from '@/features/widget-generator/input'
+import Chip from '@/components/chip'
+import Input from '@/components/input'
 import RegionPicker from '@/features/widget-generator/region-picker'
-import ChampionIcon from '@/features/widget/champion-icon'
 import DdragonProvider from '@/features/widget/ddragon-provider'
-import PlayerSummary from '@/features/widget/player-summary'
-import ProfileIcon from '@/features/widget/profile-icon'
+import ChampionIcon from '@/features/widget/parts/champion-icon'
+import PlayerSummary from '@/features/widget/parts/player-summary'
+import ProfileIcon from '@/features/widget/parts/profile-icon'
 
 const render = (element: ReactElement) => renderToStaticMarkup(element)
 const noop = () => undefined
