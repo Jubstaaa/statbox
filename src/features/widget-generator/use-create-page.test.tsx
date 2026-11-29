@@ -5,13 +5,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { useCreatePage } from './use-create-page'
 import {
     clearBuilderAccount,
     getBuilderAccount,
     saveBuilderAccount,
-} from '@/features/widget-generator/widget-generator.storage'
-
-import { useCreatePage } from './use-create-page'
+} from './widget-generator.storage'
 
 const PUUID = 'g'.repeat(78)
 
@@ -75,7 +74,7 @@ describe('useCreatePage', () => {
         const { result } = renderHook(useCreatePage, { wrapper })
 
         act(() => {
-            result.current.handleSoloQueue()
+            result.current.updateSettings({ queue: 'solo' })
         })
 
         expect(getBuilderAccount()?.settings).toMatchObject({
@@ -100,7 +99,7 @@ describe('useCreatePage', () => {
 
         try {
             act(() => {
-                result.current.handleSoloQueue()
+                result.current.updateSettings({ queue: 'solo' })
             })
 
             expect(result.current.settingsNotSaved).toBe(true)
@@ -109,7 +108,7 @@ describe('useCreatePage', () => {
             setItem.mockRestore()
         }
         act(() => {
-            result.current.handleSoloQueue()
+            result.current.updateSettings({ queue: 'solo' })
         })
 
         expect(result.current.settingsNotSaved).toBe(false)
@@ -138,7 +137,7 @@ describe('useCreatePage', () => {
         const { result } = renderHook(useCreatePage, { wrapper })
 
         act(() => {
-            result.current.handleChangeAccount()
+            result.current.changeAccount()
         })
 
         expect(window.localStorage.length).toBe(0)
@@ -179,7 +178,7 @@ describe('useCreatePage', () => {
             })
         })
         act(() => {
-            result.current.handleFlexQueue()
+            result.current.updateSettings({ queue: 'flex' })
         })
 
         expect(result.current.puuid).toBe(other)
@@ -205,5 +204,38 @@ describe('useCreatePage', () => {
         await waitFor(() => {
             expect(replace).toHaveBeenCalledWith('/')
         })
+    })
+
+    it('starts a from-time session at the current time when none is stored', () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => Response.json({}))
+        )
+        saveKoreanAccount()
+        const { result } = renderHook(useCreatePage, { wrapper })
+
+        act(() => {
+            result.current.changeSessionMode('from-time')
+        })
+
+        expect(getBuilderAccount()?.settings).toMatchObject({
+            sessionMode: 'from-time',
+            sessionTime: result.current.maxSessionTime,
+        })
+    })
+
+    it('ignores a session time that is not a valid start time', () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => Response.json({}))
+        )
+        saveKoreanAccount()
+        const { result } = renderHook(useCreatePage, { wrapper })
+
+        act(() => {
+            result.current.changeSessionTime('not a time')
+        })
+
+        expect(getBuilderAccount()?.settings.sessionTime).toBeNull()
     })
 })
