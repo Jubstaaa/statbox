@@ -218,10 +218,6 @@ See also:
 - [Privacy Policy](https://statbox.live/privacy)
 - [Terms of Use](https://statbox.live/terms)
 
-## Repository
-
-[github.com/Jubstaaa/statbox](https://github.com/Jubstaaa/statbox)
-
 ## License
 
 MIT
