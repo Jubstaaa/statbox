@@ -49,10 +49,10 @@ bun run dev
 
 `.env.example` lists every variable the app reads:
 
-| Variable             | Required | Default                   | Purpose                          |
-| -------------------- | -------- | ------------------------- | -------------------------------- |
-| `RIOT_API_KEY`       | yes      | none                      | Riot API key, server-side only   |
-| `CACHE_DATABASE_URI` | no       | `file:./statbox-cache.db` | libsql URL of the response cache |
+| Variable             | Required | Default                   | Purpose                               |
+| -------------------- | -------- | ------------------------- | ------------------------------------- |
+| `RIOT_API_KEY`       | yes      | none                      | Riot API key, server-side only        |
+| `CACHE_DATABASE_URI` | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
 
 `bun run smoke` reads `SMOKE_BASE_URL` (default `http://127.0.0.1:3003`, the
 port `docker-compose.yml` publishes); the app itself does not.
