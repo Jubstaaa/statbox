@@ -92,3 +92,17 @@ export function getWidgetHeight(style: WidgetStyle) {
 export function getWidgetWidth(style: WidgetStyle) {
     return WIDGET_STYLE_DEFINITIONS[style].width
 }
+
+export function tierWashStyle(
+    tierColor: string,
+    {
+        alpha,
+        origin,
+        stop,
+        topOpacity,
+    }: { alpha: string; origin: string; stop: string; topOpacity: string }
+) {
+    return {
+        background: `radial-gradient(circle at ${origin}, ${tierColor}${alpha}, transparent ${stop}), linear-gradient(180deg, rgba(16,32,51,${topOpacity}) 0%, rgba(11,23,39,0.4) 100%)`,
+    }
+}

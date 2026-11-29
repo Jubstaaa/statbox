@@ -1,14 +1,14 @@
-import ChampionIcon from '@/features/widget/champion-icon'
+import ChampionIcon from '@/features/widget/parts/champion-icon'
 import { cn } from '@/lib/cn'
 
-import type { ComputedData } from './widget.types'
+import type { ComputedData } from '../widget.types'
 
-import FooterMark from './footer-mark'
-import KdaLine from './kda-line'
-import MetricTile from './metric-tile'
-import PlayerSummary from './player-summary'
-import SectionLabel from './section-label'
-import { getMatchResultColors } from './widget.utils'
+import FooterMark from '../parts/footer-mark'
+import KdaLine from '../parts/kda-line'
+import MetricTile from '../parts/metric-tile'
+import PlayerSummary from '../parts/player-summary'
+import SectionLabel from '../parts/section-label'
+import { getMatchResultColors, tierWashStyle } from '../widget.utils'
 
 export default function ClassicWidget({
     avgAssists,
@@ -32,9 +32,12 @@ export default function ClassicWidget({
             }}>
             <div
                 className="border border-b border-white/10 px-3.5 py-3.5"
-                style={{
-                    background: `radial-gradient(circle at top left, ${tierColor}28, transparent 42%), linear-gradient(180deg, rgba(16,32,51,0.66) 0%, rgba(11,23,39,0.4) 100%)`,
-                }}>
+                style={tierWashStyle(tierColor, {
+                    alpha: '28',
+                    origin: 'top left',
+                    stop: '42%',
+                    topOpacity: '0.66',
+                })}>
                 <PlayerSummary data={data} tierColor={tierColor} />
             </div>
 

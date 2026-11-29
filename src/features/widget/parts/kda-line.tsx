@@ -1,4 +1,4 @@
-import { GAME_COLORS } from './widget.constants'
+import { GAME_COLORS } from '../widget.constants'
 
 interface KdaLineProps {
     assists: number | string

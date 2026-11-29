@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 
-import { GAME_COLORS } from './widget.constants'
+import { GAME_COLORS } from '../widget.constants'
 
 const TONE_STYLES = {
     blue: {
