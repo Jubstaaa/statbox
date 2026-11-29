@@ -1,12 +1,22 @@
+import { z } from 'zod'
+
 import type { RankedQueue, Region, RiotData } from './riot.types'
 
 import { getAccount, getSummoner } from './riot.account'
 import { cachedLoader } from './riot.cache'
 import { lolApi } from './riot.client'
 import { MATCH_FETCH_COUNT } from './riot.constants'
+import { isRiotNotFound, RiotNotFoundError } from './riot.errors'
 import { callRiot } from './riot.gate'
 import { getMatchDetail, toMatchEntry } from './riot.match'
-import { MINUTE, QUEUE, REGION_GROUP_MAP, REGION_MAP } from './riot.regions'
+import {
+    accountRoute,
+    DAY,
+    MINUTE,
+    QUEUE,
+    REGION_GROUP_MAP,
+    REGION_MAP,
+} from './riot.regions'
 import { riotDataSchema } from './riot.schemas'
 
 export { resolvePuuidByRiotId } from './riot.account'
@@ -71,9 +81,38 @@ function toLeagueStats(
     }
 }
 
-export const fetchRiotDataByPuuid = cachedLoader({
+const loadRiotData = cachedLoader({
     key: ([puuid, region, queue]) => `widget:${region}:${queue}:${puuid}`,
     load: buildRiotData,
     schema: riotDataSchema,
     ttlSeconds: 5 * MINUTE,
 })
+
+const puuidKnownSchema = z.object({ known: z.boolean() })
+
+const isPuuidKnown = cachedLoader({
+    key: ([puuid, region]) => `puuid-known:${accountRoute(region)}:${puuid}`,
+    load: async (puuid: string, region: Region) => {
+        try {
+            await getAccount(puuid, region)
+
+            return { known: true }
+        } catch (error) {
+            if (isRiotNotFound(error)) return { known: false }
+            throw error
+        }
+    },
+    schema: puuidKnownSchema,
+    ttlSeconds: ({ known }) => (known ? DAY : 10 * MINUTE),
+})
+
+export async function fetchRiotDataByPuuid(
+    puuid: string,
+    region: Region,
+    queue: RankedQueue
+): Promise<RiotData> {
+    const { known } = await isPuuidKnown(puuid, region)
+    if (!known) throw new RiotNotFoundError()
+
+    return loadRiotData(puuid, region, queue)
+}

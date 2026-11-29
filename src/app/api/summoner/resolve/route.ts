@@ -7,8 +7,11 @@ import {
     jsonResponse,
     riotFailureResponse,
 } from '@/app/api/summoner/_lib/responses'
+import { clientKey, createRateLimiter } from '@/lib/rate-limit'
 import { resolvePuuidByRiotId } from '@/lib/riot/riot'
 import { regionSchema } from '@/lib/riot/riot.schemas'
+
+const limiter = createRateLimiter({ limit: 30, windowMs: 60_000 })
 
 const CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400'
 
@@ -26,6 +29,13 @@ const querySchema = z.object({
 })
 
 export async function GET(request: NextRequest) {
+    const { allowed, retryAfter } = limiter.take(clientKey(request.headers))
+    if (!allowed) {
+        return errorResponse(429, 'Too many requests', {
+            'Retry-After': String(retryAfter),
+        })
+    }
+
     const { searchParams } = request.nextUrl
     const parsed = querySchema.safeParse({
         name: searchParams.get('name'),

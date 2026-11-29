@@ -1,3 +1,12 @@
+export class RiotNotFoundError extends Error {
+    override readonly name = 'RiotNotFoundError'
+    readonly status = 404
+
+    constructor() {
+        super('Riot account not found')
+    }
+}
+
 export class RiotRateLimitedError extends Error {
     override readonly name = 'RiotRateLimitedError'
 
