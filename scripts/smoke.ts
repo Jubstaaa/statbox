@@ -1,4 +1,4 @@
-import { buildOverlongValidSegment } from '../src/features/widget-generator/widget-generator.payload.fixtures'
+import { buildOverlongValidSegment } from '../src/lib/widget-link.fixtures'
 
 const base = process.env.SMOKE_BASE_URL ?? 'http://127.0.0.1:3003'
 

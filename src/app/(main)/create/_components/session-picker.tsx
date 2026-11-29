@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import type { SessionMode } from '@/features/widget-generator/widget-generator.payload'
+import type { SessionMode } from '@/lib/widget-link'
 
 import Button from '@/components/button'
 import Card from '@/components/card'

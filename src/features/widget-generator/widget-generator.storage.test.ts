@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { BuilderSettings } from './widget-generator.payload'
+import type { BuilderSettings } from '@/lib/widget-link'
 
 import {
     BuilderStorageError,

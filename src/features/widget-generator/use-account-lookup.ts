@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 
+import { DEFAULT_BUILDER_SETTINGS } from '@/lib/widget-link'
+
 import {
     resolveSummoner,
     summonerQueryOptions,
     SummonerRequestError,
 } from './widget-generator.api'
 import { describeLookupError } from './widget-generator.messages'
-import { DEFAULT_BUILDER_SETTINGS } from './widget-generator.payload'
 import { saveBuilderAccount } from './widget-generator.storage'
 
 export function useAccountLookup() {

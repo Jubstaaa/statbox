@@ -4,16 +4,19 @@ import { useEffect, useMemo, useState } from 'react'
 
 import type { RankedQueue, RiotData, WidgetStyle } from '@/lib/riot/riot.types'
 
+import {
+    buildSessionTimestampFromTime,
+    getCurrentDateTimeInputValue,
+} from '@/features/widget/session'
+import {
+    type BuilderSettings,
+    buildWidgetUrl,
+    type SessionMode,
+} from '@/lib/widget-link'
+
 import { resolveSettingsView, resolveTierColor } from './create-page.view'
 import { useHydrationReady } from './use-hydration-ready'
 import { summonerQueryOptions } from './widget-generator.api'
-import {
-    type BuilderSettings,
-    buildSessionTimestampFromTime,
-    buildWidgetUrls,
-    getCurrentDateTimeInputValue,
-    type SessionMode,
-} from './widget-generator.payload'
 import {
     clearBuilderAccount,
     updateBuilderSettings,
@@ -40,14 +43,16 @@ interface CreatePageState {
     summonerData: null | RiotData
     tierColor: string
     updateSettings: (change: Partial<BuilderSettings>) => void
-    urls: null | ReturnType<typeof buildWidgetUrls>
+    urls: null | { widgetUrl: string }
 }
 
 export function useCreatePage(): CreatePageState {
     const router = useRouter()
     const storageReady = useHydrationReady()
     const account = useBuilderAccount()
-    const [maxSessionTime] = useState(getCurrentDateTimeInputValue)
+    const [maxSessionTime] = useState(() =>
+        getCurrentDateTimeInputValue(new Date())
+    )
     const [settingsNotSaved, setSettingsNotSaved] = useState(false)
 
     const puuid = account?.puuid ?? null
@@ -68,7 +73,12 @@ export function useCreatePage(): CreatePageState {
     const urls = useMemo(
         () =>
             account
-                ? buildWidgetUrls({ puuid: account.puuid, ...account.settings })
+                ? {
+                      widgetUrl: buildWidgetUrl(
+                          { puuid: account.puuid, ...account.settings },
+                          window.location.origin
+                      ),
+                  }
                 : null,
         [account]
     )
@@ -93,14 +103,14 @@ export function useCreatePage(): CreatePageState {
         updateSettings({
             sessionMode: mode,
             sessionTime:
-                buildSessionTimestampFromTime(sessionTime) === null
-                    ? getCurrentDateTimeInputValue()
+                buildSessionTimestampFromTime(sessionTime, new Date()) === null
+                    ? getCurrentDateTimeInputValue(new Date())
                     : sessionTime,
         })
     }
 
     function changeSessionTime(value: string) {
-        if (buildSessionTimestampFromTime(value) === null) return
+        if (buildSessionTimestampFromTime(value, new Date()) === null) return
 
         updateSettings({ sessionTime: value })
     }

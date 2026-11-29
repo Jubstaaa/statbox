@@ -1,19 +1,20 @@
 import type { RiotData } from '@/lib/riot/riot.types'
 
+import { resolveSessionTimestamp } from '@/features/widget/session'
 import { TIER_COLORS } from '@/features/widget/widget.constants'
-
 import {
     type BuilderSettings,
     DEFAULT_BUILDER_SETTINGS,
-    resolveSessionTimestamp,
-} from './widget-generator.payload'
+} from '@/lib/widget-link'
 
 export function resolveSettingsView(
     settings: BuilderSettings | null,
     fallbackSessionTime: string
 ) {
     return {
-        previewSession: settings ? resolveSessionTimestamp(settings) : null,
+        previewSession: settings
+            ? resolveSessionTimestamp(settings, new Date())
+            : null,
         queue: settings?.queue ?? DEFAULT_BUILDER_SETTINGS.queue,
         sessionMode:
             settings?.sessionMode ?? DEFAULT_BUILDER_SETTINGS.sessionMode,

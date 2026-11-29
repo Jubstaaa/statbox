@@ -1,6 +1,11 @@
 import type { RankedQueue, Region, WidgetStyle } from '@/lib/riot/riot.types'
 
-import { parseWidgetTarget } from '@/features/widget-generator/widget-generator.payload'
+import { resolveSessionTimestamp } from '@/features/widget/session'
+import {
+    decodeWidgetRoutePayload,
+    DEFAULT_BUILDER_SETTINGS,
+    legacyWidgetLinkSchema,
+} from '@/lib/widget-link'
 
 interface ResolvedWidget {
     getSession: () => null | number
@@ -19,12 +24,34 @@ export function resolveWidgetTarget(
     searchParams: URLSearchParams
 ): ResolvedWidget {
     const payload = safeDecode(segment)
-    const parsed = payload ? parseWidgetTarget(payload, searchParams) : null
-    if (!parsed) return NO_TARGET
+    if (!payload) return NO_TARGET
 
-    const { getSession, style, ...target } = parsed
+    const decoded = decodeWidgetRoutePayload(payload)
+    if (decoded) {
+        const { puuid, queue, region, style } = decoded
 
-    return { getSession, style, target }
+        return {
+            getSession: () => resolveSessionTimestamp(decoded, new Date()),
+            style,
+            target: { puuid, queue, region },
+        }
+    }
+
+    const legacy = legacyWidgetLinkSchema.safeParse({
+        puuid: payload,
+        queue: searchParams.get('queue') ?? undefined,
+        region: searchParams.get('region'),
+        session: searchParams.get('session') ?? undefined,
+    })
+    if (!legacy.success) return NO_TARGET
+
+    const { session = null, ...target } = legacy.data
+
+    return {
+        getSession: () => session,
+        style: DEFAULT_BUILDER_SETTINGS.style,
+        target,
+    }
 }
 
 function safeDecode(segment: string) {
