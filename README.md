@@ -55,7 +55,7 @@ bun run dev
 | `CACHE_DATABASE_URI` | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
 
 `bun run smoke` reads `SMOKE_BASE_URL` (default `http://127.0.0.1:3003`, the
-port `docker-compose.yml` publishes); the app itself does not.
+port the production compose file publishes); the app itself does not.
 
 ## Development
 
@@ -128,14 +128,16 @@ by GitHub Actions only.
 
 1. **PR**: `ci.yml` runs `check` (format, lint, typecheck, test, build, audit,
    knip, jscpd, depcruise, actionlint, Trivy) and `image`. `image` builds the
-   production image, starts it with `docker-compose.yml` on an empty data
-   directory, runs `bun run smoke` against it, then rehearses a rollback: it
-   starts the image now in production (`:latest`) under the PR's compose file
-   and waits for it to be healthy.
+   production image, starts it with the production compose file (it lives in
+   [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/statbox)
+   and CI fetches it) on an empty data directory, runs `bun run smoke` against
+   it, then rehearses a rollback: it starts the image now in production
+   (`:latest`) under that compose file and waits for it to be healthy.
 2. **Merge to `main`**: `deploy.yml` runs the same image gate, pushes exactly
    that image as `ghcr.io/jubstaaa/statbox:<commit-sha>`, then deploys it with
-   [`Jubstaaa/deploy-actions/compose`](https://github.com/Jubstaaa/deploy-actions)
-   using the `docker-compose.yml` of the released commit. The action
+   [`Jubstaaa/deploy-actions/compose`](https://github.com/Jubstaaa/deploy-actions).
+   The droplet's deploy key can only run `deploy-app statbox`, which releases
+   the tag on the compose file and settings webgooh-stacks installed: it
    snapshots the cache, runs `docker compose up --wait`, probes the health URL
    and, if the release never becomes healthy, starts the previous tag again
    on the restored snapshot. `:latest` moves to the new SHA only after a
@@ -152,8 +154,8 @@ gh workflow run deploy.yml --ref main -f image_tag=<sha> -f restore_snapshot=tru
 - `image_tag` must be the full 40-character SHA of a `main` commit whose
   image is in GHCR (every commit `deploy.yml` released). Check one with
   `docker buildx imagetools inspect ghcr.io/jubstaaa/statbox:<sha>`.
-- A rollback skips CI (that image passed it when built) and runs under that
-  SHA's own `docker-compose.yml`, healthcheck included.
+- A rollback skips CI (that image passed it when built) and runs under the
+  compose file installed from webgooh-stacks, healthcheck included.
 - `restore_snapshot` is only valid with `image_tag`; it discards every cache
   write since that snapshot and keeps the replaced file as
   `statbox-cache.db.failed-<UTC>`.
@@ -170,11 +172,11 @@ snapshot it just took; a manual rollback restores one only with
 
 ### Health probes
 
-- **Container healthcheck** (`docker-compose.yml`, travels with each SHA):
+- **Container healthcheck** (the compose file in webgooh-stacks):
   probes `/api/health`; it is what `compose up --wait` waits for.
-- **Deploy health URL** (`deploy.yml`): `http://127.0.0.1:3003/`, probed after
-  the new tag starts and after an automatic rollback. It lives in the
-  workflow, so it must be a path every image answers.
+- **Deploy health URL** (`HEALTH_URL` in webgooh-stacks `apps/statbox/deploy.env`):
+  `http://127.0.0.1:3003/`, probed after the new tag starts and after an
+  automatic rollback. It must be a path every image answers.
 - **`/api/health`**: `503` means the cache database cannot be opened or read
   (bad bind mount, corrupt file). The app creates the cache schema at
   startup, so a new, empty data directory is healthy.
@@ -188,7 +190,7 @@ A failed release shows the rollback in the deploy job log; if the log says
 `/opt/statbox/.env` is rendered by Infisical, not edited by hand: a new or
 changed variable goes into Infisical first. Compose-only variables
 (`IMAGE_TAG`, `DATA_DIR`, `IMAGE_CACHE_DIR`, `PORTAINER_TEAMS`) are explained
-in `docker-compose.yml`.
+in the compose file in webgooh-stacks (`apps/statbox/docker-compose.yml`).
 
 A rebuilt droplet needs the bind-mount directories owned by the container
 user before the first deploy:
