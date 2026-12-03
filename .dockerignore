@@ -13,7 +13,6 @@ coverage
 *.db-wal
 Dockerfile
 .dockerignore
-docker-compose.yml
 README.md
 *.tsbuildinfo
 .DS_Store
