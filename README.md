@@ -190,7 +190,7 @@ A failed release shows the rollback in the deploy job log; if the log says
 `/opt/statbox/.env` is rendered by Infisical, not edited by hand: a new or
 changed variable goes into Infisical first. Compose-only variables
 (`IMAGE_TAG`, `DATA_DIR`, `IMAGE_CACHE_DIR`, `PORTAINER_TEAMS`) are explained
-in `docker-compose.yml`.
+in the compose file in webgooh-stacks (`apps/statbox/docker-compose.yml`).
 
 A rebuilt droplet needs the bind-mount directories owned by the container
 user before the first deploy:
