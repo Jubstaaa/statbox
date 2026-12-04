@@ -1,16 +1,27 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { clientKey, createRateLimiter } from './rate-limit'
 
 describe('createRateLimiter', () => {
-    it('blocks after the limit and recovers when the window ends', () => {
+    beforeEach(() => {
+        vi.useFakeTimers()
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    it('blocks after the limit and recovers when the window ends', async () => {
         const limiter = createRateLimiter({ limit: 2, windowMs: 1000 })
 
-        expect(limiter.take('a', 0).allowed).toBe(true)
-        expect(limiter.take('a', 1).allowed).toBe(true)
-        expect(limiter.take('a', 2)).toEqual({ allowed: false, retryAfter: 1 })
-        expect(limiter.take('b', 2).allowed).toBe(true)
-        expect(limiter.take('a', 1000).allowed).toBe(true)
+        expect((await limiter.take('a')).allowed).toBe(true)
+        expect((await limiter.take('a')).allowed).toBe(true)
+        expect(await limiter.take('a')).toEqual({
+            allowed: false,
+            retryAfter: 1,
+        })
+        expect((await limiter.take('b')).allowed).toBe(true)
+        vi.advanceTimersByTime(1000)
+        expect((await limiter.take('a')).allowed).toBe(true)
     })
 })
 

@@ -1,15 +1,7 @@
-const MAX_TRACKED_KEYS = 10_000
+import { RateLimiterMemory, RateLimiterRes } from 'rate-limiter-flexible'
 
 export interface RateLimiter {
-    take: (
-        key: string,
-        now?: number
-    ) => { allowed: boolean; retryAfter: number }
-}
-
-interface Window {
-    count: number
-    resetAt: number
+    take: (key: string) => Promise<{ allowed: boolean; retryAfter: number }>
 }
 
 export function clientKey(headers: Headers): string {
@@ -27,31 +19,24 @@ export function createRateLimiter({
     limit: number
     windowMs: number
 }): RateLimiter {
-    const windows = new Map<string, Window>()
-
-    function sweep(now: number) {
-        for (const [key, entry] of windows) {
-            if (entry.resetAt <= now) windows.delete(key)
-        }
-        if (windows.size < MAX_TRACKED_KEYS) return
-        const oldest = windows.keys().next()
-        if (!oldest.done) windows.delete(oldest.value)
-    }
+    const limiter = new RateLimiterMemory({
+        duration: windowMs / 1000,
+        points: limit,
+    })
 
     return {
-        take(key, now = Date.now()) {
-            const current = windows.get(key)
-            if (!current || current.resetAt <= now) {
-                if (!current && windows.size >= MAX_TRACKED_KEYS) sweep(now)
-                windows.set(key, { count: 1, resetAt: now + windowMs })
+        async take(key) {
+            try {
+                await limiter.consume(key)
 
                 return { allowed: true, retryAfter: 0 }
-            }
-            current.count += 1
+            } catch (error) {
+                if (!(error instanceof RateLimiterRes)) throw error
 
-            return {
-                allowed: current.count <= limit,
-                retryAfter: Math.ceil((current.resetAt - now) / 1000),
+                return {
+                    allowed: false,
+                    retryAfter: Math.ceil(error.msBeforeNext / 1000),
+                }
             }
         },
     }
