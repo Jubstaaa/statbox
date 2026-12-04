@@ -3,14 +3,6 @@ name: CI
 on:
     pull_request:
     workflow_call:
-        inputs:
-            run-check:
-                description: >-
-                    Run the check job. The deploy turns it off: protect-main requires
-                    branches to be up to date, so the merge commit has the tree the
-                    PR's check already passed.
-                type: boolean
-                default: true
 
 permissions:
     contents: read
@@ -24,7 +16,6 @@ env:
 
 jobs:
     gate:
-        if: ${{ github.event_name == 'pull_request' || inputs.run-check }}
         uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@c5c21d0707f8a93dcf1d201e886313addef86301 # v3.0.1
         with:
             node-version-file: .node-version
@@ -32,17 +23,8 @@ jobs:
                 RIOT_API_KEY=build-time-placeholder
                 NEXT_TELEMETRY_DISABLED=1
 
-    check:
-        needs: [gate]
-        if: ${{ !cancelled() && (github.event_name == 'pull_request' || inputs.run-check) }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 2
-        steps:
-            - env:
-                  GATE_RESULT: ${{ needs.gate.result }}
-              run: test "$GATE_RESULT" = success
-
     image:
+        needs: gate
         if: ${{ github.event_name == 'pull_request' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
@@ -78,6 +60,7 @@ jobs:
               run: docker compose logs app
 
     release-image:
+        needs: gate
         if: ${{ github.event_name != 'pull_request' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
@@ -98,3 +81,14 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - name: Push the SHA tag
               run: docker push "$IMAGE:$GITHUB_SHA"
+
+    check:
+        if: always()
+        needs: [gate, image, release-image]
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+              with:
+                  allowed-skips: ${{ github.event_name == 'pull_request' && 'release-image' || 'image' }}
+                  jobs: ${{ toJSON(needs) }}

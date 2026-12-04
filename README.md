@@ -126,14 +126,16 @@ by GitHub Actions only.
 
 ### Release path
 
-1. **PR**: `ci.yml` runs `check` (format, lint, typecheck, test, build, audit,
-   knip, jscpd, depcruise, actionlint, Trivy) and `image`. `image` builds the
+1. **PR**: `ci.yml` runs the gate (format, lint, typecheck, test, build, audit,
+   knip, jscpd, depcruise, actionlint, Trivy) and then `image`. The required
+   `check` passes only when both succeeded (`re-actors/alls-green`). `image` builds the
    production image, starts it with the production compose file (it lives in
    [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/statbox)
    and CI fetches it) on an empty data directory, runs `bun run smoke` against
    it, then rehearses a rollback: it starts the image now in production
    (`:latest`) under that compose file and waits for it to be healthy.
-2. **Merge to `main`**: `deploy.yml` runs the same image gate, pushes exactly
+2. **Merge to `main`**: `deploy.yml` runs the gate again on the merged tree, which
+   no pull request tested, then the same image gate, pushes exactly
    that image as `ghcr.io/jubstaaa/statbox:<commit-sha>`, then deploys it with
    [`Jubstaaa/deploy-actions/compose`](https://github.com/Jubstaaa/deploy-actions).
    The droplet's deploy key can only run `deploy-app statbox`, which releases
