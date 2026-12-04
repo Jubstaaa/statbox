@@ -45,6 +45,7 @@
         "p-memoize": "^9.0.0",
         "p-throttle": "^8.1.1",
         "p-timeout": "^8.1.0",
+        "rate-limiter-flexible": "^11.6.2",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "server-only": "^0.0.1",

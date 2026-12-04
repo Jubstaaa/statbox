@@ -17,7 +17,9 @@ export async function GET(
     request: NextRequest,
     ctx: RouteContext<'/api/summoner/[payload]'>
 ) {
-    const { allowed, retryAfter } = limiter.take(clientKey(request.headers))
+    const { allowed, retryAfter } = await limiter.take(
+        clientKey(request.headers)
+    )
     if (!allowed) {
         return errorResponse(429, 'Too many requests', {
             'Retry-After': String(retryAfter),
