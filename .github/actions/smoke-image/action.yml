@@ -28,6 +28,9 @@ runs:
               labels: ${{ steps.meta.outputs.labels }}
               cache-from: type=gha
               cache-to: type=gha,mode=max
+        - uses: Jubstaaa/deploy-actions/image-scan@6f660290de83a65ba982911239149d2d9cac2bba # v3.1.0
+          with:
+              image: ${{ inputs.image }}:candidate
         - name: Fetch the production compose file
           shell: bash
           run: curl -fsSL --retry 3 -o docker-compose.yml https://raw.githubusercontent.com/Jubstaaa/webgooh-stacks/main/apps/statbox/docker-compose.yml
