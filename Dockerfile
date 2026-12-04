@@ -32,7 +32,10 @@ RUN RIOT_API_KEY=build-time-placeholder node_modules/.bin/next build
 # Next's standalone server on Node (not `bun run start`) — keeps idle RSS near the
 # measured 110MB instead of ~400MB, which matters on a shared 1GB droplet.
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
-RUN apk add --no-cache libc6-compat
+# Upgrade every base package: a fixed CVE (openssl, busybox, ...) reaches the image on
+# the next build instead of waiting for a new base digest.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libc6-compat
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
