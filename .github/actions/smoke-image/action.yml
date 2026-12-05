@@ -28,7 +28,7 @@ runs:
               labels: ${{ steps.meta.outputs.labels }}
               cache-from: type=gha
               cache-to: type=gha,mode=max
-        - uses: Jubstaaa/deploy-actions/image-scan@0fae65b8b056efbf112ca8ea3d22b2a7bf4099f8 # v3.1.2
+        - uses: Jubstaaa/deploy-actions/image-scan@d26f52055a82da41ea5c64bc51e3c20e0189e25e # v3.1.4
           with:
               image: ${{ inputs.image }}:candidate
         - name: Fetch the production compose file
