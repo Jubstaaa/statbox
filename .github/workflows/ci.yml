@@ -16,7 +16,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@0fae65b8b056efbf112ca8ea3d22b2a7bf4099f8 # v3.1.2
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
         with:
             node-version-file: .node-version
             env: |
@@ -82,13 +82,22 @@ jobs:
             - name: Push the SHA tag
               run: docker push "$IMAGE:$GITHUB_SHA"
 
+    lighthouse:
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@f523a09e5fcc321adf5c7c5ede0f888af6592e2a # v3.2.0
+        with:
+            node-version-file: .node-version
+            env: |
+                RIOT_API_KEY=build-time-placeholder
+                NEXT_TELEMETRY_DISABLED=1
+
     check:
         if: always()
-        needs: [gate, image, release-image]
+        needs: [gate, image, release-image, lighthouse]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: ${{ github.event_name == 'pull_request' && 'release-image' || 'image' }}
+                  allowed-skips: ${{ github.event_name == 'pull_request' && 'release-image' || 'image, lighthouse' }}
                   jobs: ${{ toJSON(needs) }}

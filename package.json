@@ -27,7 +27,8 @@
         "knip": "knip",
         "jscpd": "jscpd src",
         "depcruise": "depcruise --config .dependency-cruiser.ts src next.config.ts",
-        "smoke": "bun scripts/smoke.ts"
+        "smoke": "bun scripts/smoke.ts",
+        "lighthouse": "lhci autorun"
     },
     "knip": {
         "ignoreDependencies": [
@@ -59,6 +60,7 @@
     },
     "devDependencies": {
         "@jubstaa/config": "^3.11.0",
+        "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",

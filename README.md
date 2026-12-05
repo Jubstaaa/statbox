@@ -134,6 +134,11 @@ by GitHub Actions only.
    and CI fetches it) on an empty data directory, runs `bun run smoke` against
    it, then rehearses a rollback: it starts the image now in production
    (`:latest`) under that compose file and waits for it to be healthy.
+   Lighthouse CI (`lighthouserc.json`; `bun run lighthouse` after a build) audits
+   the home, privacy and terms pages served by `next start` and fails below 0.9
+   for performance, 0.95 for accessibility and best practices, and 1 for SEO,
+   through the shared `lighthouse` workflow of deploy-actions (pull requests
+   only; each page job builds the site and audits one page).
 2. **Merge to `main`**: `deploy.yml` runs the gate again on the merged tree, which
    no pull request tested, then the same image gate, pushes exactly
    that image as `ghcr.io/jubstaaa/statbox:<commit-sha>`, then deploys it with
