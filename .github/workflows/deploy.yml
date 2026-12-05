@@ -57,13 +57,13 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - name: Confirm the image exists
               run: docker buildx imagetools inspect "$IMAGE:$IMAGE_TAG" > /dev/null
-            - uses: Jubstaaa/deploy-actions/ssh@d26f52055a82da41ea5c64bc51e3c20e0189e25e # v3.1.4
+            - uses: Jubstaaa/deploy-actions/ssh@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@d26f52055a82da41ea5c64bc51e3c20e0189e25e # v3.1.4
+            - uses: Jubstaaa/deploy-actions/compose@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.IMAGE_TAG }}
