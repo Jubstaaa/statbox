@@ -83,7 +83,11 @@ export default function PrivacyPage() {
                             services. Cloudflare proxies every request to the
                             site, briefly caches public API answers at its edge,
                             and provides web analytics. The server keeps short
-                            container logs of request errors.
+                            container logs of request errors. Error reports (the
+                            error, the page path without its query string, and
+                            the browser and operating system) go to a
+                            self-hosted GlitchTip instance on the same server.
+                            They carry no IP address, cookies or account data.
                         </p>
                     </PolicySection>
                     <PolicySection title="Contact">
