@@ -36,7 +36,9 @@
         ]
     },
     "dependencies": {
+        "@jubstaa/glitchtip": "^1.0.0",
         "@keyv/sqlite": "^6.1.0",
+        "@sentry/nextjs": "^11.23.0",
         "@tanstack/react-query": "^5.108.1",
         "clsx": "^2.1.1",
         "keyv": "^6.1.0",

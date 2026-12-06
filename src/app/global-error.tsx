@@ -1,6 +1,9 @@
 'use client'
 
+import { useEffect } from 'react'
+
 import Button, { buttonClassName } from '@/components/button'
+import { reportRenderError } from '@/lib/glitchtip'
 
 export default function GlobalError({
     error,
@@ -9,6 +12,10 @@ export default function GlobalError({
     error: unknown
     retry: () => void
 }) {
+    useEffect(() => {
+        reportRenderError(error)
+    }, [error])
+
     const digest = digestOf(error)
 
     return (
