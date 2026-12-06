@@ -10,20 +10,7 @@ export default function PrivacyPage() {
     return (
         <section className="mx-auto max-w-3xl px-6 py-16">
             <div className="space-y-8">
-                <header className="space-y-3">
-                    <p className="text-accent-2 text-[11px] font-semibold tracking-[0.22em] uppercase">
-                        Legal
-                    </p>
-                    <h1 className="text-text text-4xl font-black tracking-tight">
-                        Privacy Policy
-                    </h1>
-                    <p className="text-text-muted text-sm leading-relaxed">
-                        StatBox is a small Riot-powered web app. This page
-                        explains what data the product processes, what the
-                        server caches, and what is stored locally in your
-                        browser.
-                    </p>
-                </header>
+                <PolicyHeader />
 
                 <div className="text-text-muted space-y-6 text-sm leading-7">
                     <PolicySection title="What we process">
@@ -107,6 +94,24 @@ export default function PrivacyPage() {
                 </div>
             </div>
         </section>
+    )
+}
+
+function PolicyHeader() {
+    return (
+        <header className="space-y-3">
+            <p className="text-accent-2 text-[11px] font-semibold tracking-[0.22em] uppercase">
+                Legal
+            </p>
+            <h1 className="text-text text-4xl font-black tracking-tight">
+                Privacy Policy
+            </h1>
+            <p className="text-text-muted text-sm leading-relaxed">
+                StatBox is a small Riot-powered web app. This page explains what
+                data the product processes, what the server caches, and what is
+                stored locally in your browser.
+            </p>
+        </header>
     )
 }
 
