@@ -9,7 +9,7 @@ function contentSecurityPolicy({ framable }: { framable: boolean }) {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' blob: data:",
         "font-src 'self'",
-        "connect-src 'self' https://cloudflareinsights.com",
+        "connect-src 'self' https://cloudflareinsights.com https://errors.webgooh.tech/api/",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

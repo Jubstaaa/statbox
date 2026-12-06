@@ -91,6 +91,12 @@ bun run smoke         # smoke test a running server (SMOKE_BASE_URL)
 - `/create` and `/widget` are excluded from indexing
 - The app stores builder preferences in browser local storage
 - The deployed key is a personal key; a production key is optional (see below)
+- Errors go to the self-hosted GlitchTip (project `statbox`) through
+  `@sentry/nextjs` with the shared privacy options of
+  [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip):
+  `GLITCHTIP_DSN` at runtime (Infisical) for the server,
+  `NEXT_PUBLIC_GLITCHTIP_DSN` as a build arg from the repository variable for
+  the browser. Unset, nothing is sent
 
 ## Riot API key and rate budget
 
