@@ -35,7 +35,7 @@ runs:
               build-args: |
                   NEXT_PUBLIC_GLITCHTIP_DSN=${{ inputs.glitchtip-dsn }}
                   NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
-        - uses: Jubstaaa/deploy-actions/image-scan@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
+        - uses: Jubstaaa/deploy-actions/image-scan@1dcf2e36708c4df814748ddbdec76d06e2617975 # v4.3.1
           with:
               image: ${{ inputs.image }}:candidate
         - name: Fetch the production compose file
