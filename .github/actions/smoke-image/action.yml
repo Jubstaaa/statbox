@@ -1,11 +1,14 @@
 name: Build and smoke test the image
 description: >-
-    Builds the production image into the local Docker daemon as :candidate and
-    :<commit-sha>, starts it with the production docker-compose.yml from webgooh-stacks (hardening,
-    limits, healthcheck) and runs scripts/smoke.ts against it. Pushes nothing.
+    Builds the production image into the local Docker daemon as <image>:<tag>, scans it, starts it
+    with the limits and hardening of config/deploy.yml and runs scripts/smoke.ts against it.
+    Pushes nothing.
 inputs:
     image:
         description: Image name without tag, e.g. ghcr.io/owner/app.
+        required: true
+    tag:
+        description: Tag of the local image.
         required: true
     glitchtip-dsn:
         description: Browser GlitchTip DSN baked into the client bundle; empty reports nothing.
@@ -14,52 +17,53 @@ inputs:
 runs:
     using: composite
     steps:
-        - id: meta
-          uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-          with:
-              images: ${{ inputs.image }}
-              tags: |
-                  type=raw,value=candidate
-                  type=sha,format=long,prefix=
         - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        - name: Build candidate
+        - name: Build
           uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
           with:
               context: .
               load: true
               push: false
-              tags: ${{ steps.meta.outputs.tags }}
-              labels: ${{ steps.meta.outputs.labels }}
+              tags: ${{ inputs.image }}:${{ inputs.tag }}
               cache-from: type=gha
               cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
               build-args: |
                   NEXT_PUBLIC_GLITCHTIP_DSN=${{ inputs.glitchtip-dsn }}
                   NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
-        - uses: Jubstaaa/deploy-actions/image-scan@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+        - uses: Jubstaaa/deploy-actions/image-scan@fc73d906893aed3273209305e884180db9421992 # v4.6.0
           with:
-              image: ${{ inputs.image }}:candidate
-        - name: Fetch the production compose file
-          shell: bash
-          run: curl -fsSL --retry 3 -o docker-compose.yml https://raw.githubusercontent.com/Jubstaaa/webgooh-stacks/main/apps/statbox/docker-compose.yml
-        - name: Start candidate
+              image: ${{ inputs.image }}:${{ inputs.tag }}
+        - name: Start the image
           shell: bash
           env:
-              IMAGE_TAG: candidate
+              IMAGE_REF: ${{ inputs.image }}:${{ inputs.tag }}
               DATA_DIR: ${{ runner.temp }}/data
               IMAGE_CACHE_DIR: ${{ runner.temp }}/image-cache
+              SECRETS: ${{ runner.temp }}/app.env
           run: |
               install -d -m 777 "$DATA_DIR" "$IMAGE_CACHE_DIR"
-              printf 'RIOT_API_KEY=ci-placeholder\n' > .env
-              docker compose up -d --wait --wait-timeout 120 app
+              printf 'RIOT_API_KEY=ci-placeholder\n' > "$SECRETS"
+              chmod 644 "$SECRETS"
+              docker run -d --name statbox \
+                  --publish 127.0.0.1:3003:3000 \
+                  --memory 256m --pids-limit 128 --cap-drop ALL \
+                  --security-opt no-new-privileges:true \
+                  --env NODE_ENV=production \
+                  --env NODE_OPTIONS=--max-old-space-size=128 \
+                  --env CACHE_DATABASE_URI=file:/app/data/statbox-cache.db \
+                  --volume "$DATA_DIR:/app/data" \
+                  --volume "$IMAGE_CACHE_DIR:/app/.next/cache/images" \
+                  --volume "$SECRETS:/run/secrets/app.env:ro" \
+                  "$IMAGE_REF"
+              curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors \
+                  --max-time 5 http://127.0.0.1:3003/api/health > /dev/null
         - uses: ./.github/actions/setup-bun
         - name: Smoke test
           shell: bash
           env:
               SMOKE_BASE_URL: http://127.0.0.1:3003
           run: bun run smoke
-        - name: Candidate logs
+        - name: Logs
           if: failure()
           shell: bash
-          env:
-              IMAGE_TAG: candidate
-          run: docker compose logs app
+          run: docker logs statbox
