@@ -4,7 +4,7 @@ import { Check, Copy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useCopyToClipboard } from 'usehooks-ts'
 
-import Button from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 export interface CopyButtonProps {
     text: string

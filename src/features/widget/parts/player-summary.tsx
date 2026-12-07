@@ -1,7 +1,8 @@
+import { cn } from 'cn'
+
 import type { RiotData } from '@/lib/riot/riot.types'
 
 import ProfileIcon from '@/features/widget/parts/profile-icon'
-import { cn } from '@/lib/cn'
 
 import { formatTierRank } from '../widget.utils'
 

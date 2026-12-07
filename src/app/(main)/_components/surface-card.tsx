@@ -1,7 +1,8 @@
 import type React from 'react'
 
-import Card from '@/components/card'
-import { cn } from '@/lib/cn'
+import { cn } from 'cn'
+
+import { Card } from '@/components/ui/card'
 
 export interface SurfaceCardProps {
     children: React.ReactNode

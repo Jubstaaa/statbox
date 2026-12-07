@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-import Button, { buttonClassName } from '@/components/button'
+import { Button } from '@/components/ui/button'
 import { reportRenderError } from '@/lib/glitchtip'
 
 export default function GlobalError({
@@ -45,15 +45,14 @@ export default function GlobalError({
                             </div>
                             <div className="flex flex-wrap gap-3">
                                 <Button onClick={retry}>Try again</Button>
-                                <a
-                                    className={buttonClassName({
-                                        variant: 'secondary',
-                                    })}
-                                    href="https://github.com/Jubstaaa/statbox/issues/new/choose"
-                                    rel="noopener noreferrer"
-                                    target="_blank">
-                                    Open issue
-                                </a>
+                                <Button asChild variant="secondary">
+                                    <a
+                                        href="https://github.com/Jubstaaa/statbox/issues/new/choose"
+                                        rel="noopener noreferrer"
+                                        target="_blank">
+                                        Open issue
+                                    </a>
+                                </Button>
                             </div>
                         </div>
                     </div>

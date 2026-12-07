@@ -1,9 +1,9 @@
 'use client'
 
+import { cn } from 'cn'
 import Image from 'next/image'
 
 import { useDdragonVersion } from '@/features/widget/ddragon-provider'
-import { cn } from '@/lib/cn'
 import { buildProfileIconUrl } from '@/lib/ddragon'
 
 const ICON_SIZE = 48

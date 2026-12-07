@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { buttonClassName } from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 export default function NotFound() {
     return (
@@ -20,16 +20,12 @@ export default function NotFound() {
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <Link className={buttonClassName()} href="/">
-                            Back home
-                        </Link>
-                        <Link
-                            className={buttonClassName({
-                                variant: 'secondary',
-                            })}
-                            href="/create">
-                            Open builder
-                        </Link>
+                        <Button asChild>
+                            <Link href="/">Back home</Link>
+                        </Button>
+                        <Button asChild variant="secondary">
+                            <Link href="/create">Open builder</Link>
+                        </Button>
                     </div>
                 </div>
             </div>

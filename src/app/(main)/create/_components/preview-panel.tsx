@@ -1,6 +1,6 @@
 import type { RiotData, WidgetStyle } from '@/lib/riot/riot.types'
 
-import Card from '@/components/card'
+import { Card } from '@/components/ui/card'
 import Widget from '@/features/widget/widget'
 
 interface WidgetPreviewPanelProps {

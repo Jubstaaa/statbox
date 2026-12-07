@@ -2,12 +2,12 @@ import { useId } from 'react'
 
 import type { Region } from '@/lib/riot/riot.types'
 
-import Chip from '@/components/chip'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 import { BUILDER_REGIONS } from './widget-generator.constants'
 
 interface RegionPickerProps {
-    onSelect: (region: Region) => () => void
+    onSelect: (region: Region) => void
     value: Region
 }
 
@@ -21,20 +21,24 @@ export default function RegionPicker({ onSelect, value }: RegionPickerProps) {
                 id={labelId}>
                 Region
             </span>
-            <div
+            <ToggleGroup
                 aria-labelledby={labelId}
-                className="flex flex-wrap gap-2"
-                role="group">
+                className="w-full flex-wrap"
+                onValueChange={value => {
+                    const region = BUILDER_REGIONS.find(item => item === value)
+                    if (region) onSelect(region)
+                }}
+                type="single"
+                value={value}>
                 {BUILDER_REGIONS.map(region => (
-                    <Chip
-                        active={value === region}
+                    <ToggleGroupItem
                         className="flex-1 basis-[calc(25%-0.375rem)]"
                         key={region}
-                        onClick={onSelect(region)}>
+                        value={region}>
                         {region}
-                    </Chip>
+                    </ToggleGroupItem>
                 ))}
-            </div>
+            </ToggleGroup>
         </div>
     )
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 
+import { SiGithub } from '@icons-pack/react-simple-icons'
 import Link from 'next/link'
-import { siGithub } from 'simple-icons'
 
 import Logo from '@/app/(main)/_components/logo'
-import { buttonClassName } from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
     description:
@@ -45,19 +45,18 @@ export default function MainLayout({
                             <span className="bg-win h-2 w-2 animate-pulse rounded-full shadow-[0_0_12px_rgba(94,242,162,0.8)]" />
                             Free &amp; open source
                         </span>
-                        <a
-                            aria-label="GitHub"
-                            className={buttonClassName({ size: 'sm' })}
-                            href="https://github.com/Jubstaaa/statbox"
-                            rel="noopener noreferrer"
-                            target="_blank">
-                            <svg
-                                aria-hidden="true"
-                                className="h-4 w-4 fill-current"
-                                viewBox="0 0 24 24">
-                                <path d={siGithub.path} />
-                            </svg>
-                        </a>
+                        <Button asChild size="sm">
+                            <a
+                                aria-label="GitHub"
+                                href="https://github.com/Jubstaaa/statbox"
+                                rel="noopener noreferrer"
+                                target="_blank">
+                                <SiGithub
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                            </a>
+                        </Button>
                     </div>
                 </div>
             </header>

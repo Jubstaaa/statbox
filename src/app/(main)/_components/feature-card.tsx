@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-import { cn } from '@/lib/cn'
+import { cn } from 'cn'
 
 import SurfaceCard from './surface-card'
 

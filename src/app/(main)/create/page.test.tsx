@@ -45,13 +45,10 @@ vi.mock('@/features/widget-generator/use-create-page', () => ({
 
 afterEach(cleanup)
 
-function pressedIn(groupName: RegExp) {
-    return within(screen.getByRole('group', { name: groupName }))
-        .getAllByRole('button')
-        .map(button => [
-            button.textContent,
-            button.getAttribute('aria-pressed'),
-        ])
+function checkedIn(groupName: RegExp) {
+    return within(screen.getByRole('radiogroup', { name: groupName }))
+        .getAllByRole('radio')
+        .map(radio => [radio.textContent, radio.getAttribute('aria-checked')])
 }
 
 function renderPage() {
@@ -63,21 +60,21 @@ function renderPage() {
 }
 
 describe('CreateView', () => {
-    it('exposes which layout, queue and session mode are selected', () => {
+    it('exposes which layout, queue and session mode are checked', () => {
         renderPage()
 
-        expect(pressedIn(/layout/i)).toContainEqual([
+        expect(checkedIn(/layout/i)).toContainEqual([
             expect.stringContaining('Topbar'),
             'true',
         ])
         expect(
-            pressedIn(/layout/i).filter(([, p]) => p === 'true')
+            checkedIn(/layout/i).filter(([, p]) => p === 'true')
         ).toHaveLength(1)
-        expect(pressedIn(/queue/i)).toEqual([
+        expect(checkedIn(/queue/i)).toEqual([
             ['SoloQ', 'false'],
             ['Flex', 'true'],
         ])
-        expect(pressedIn(/session/i)).toEqual([
+        expect(checkedIn(/session/i)).toEqual([
             ['All day', 'false'],
             ['Start time', 'true'],
         ])
@@ -92,12 +89,12 @@ describe('CreateView', () => {
         expect(input.className).toContain('focus-visible:ring-2')
     })
 
-    it('keeps only phrasing content inside the layout buttons', () => {
+    it('keeps only phrasing content inside the layout options', () => {
         renderPage()
 
         for (const button of within(
-            screen.getByRole('group', { name: /layout/i })
-        ).getAllByRole('button')) {
+            screen.getByRole('radiogroup', { name: /layout/i })
+        ).getAllByRole('radio')) {
             expect(button.querySelector('div')).toBeNull()
         }
     })

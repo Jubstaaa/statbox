@@ -1,4 +1,5 @@
-import { cn } from '@/lib/cn'
+import { cn } from 'cn'
+
 import { RECENT_MATCHES_DISPLAY_COUNT } from '@/lib/riot/riot.constants'
 
 import type { ComputedData } from '../widget.types'

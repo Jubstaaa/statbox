@@ -3,8 +3,8 @@
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
-import { buttonClassName } from '@/components/button'
-import Card from '@/components/card'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { describeSavedAccountError } from '@/features/widget-generator/widget-generator.messages'
 
 interface CreateErrorProps {
@@ -30,12 +30,12 @@ export default function CreateError({ error }: CreateErrorProps) {
                 </p>
             </div>
             <div className="flex flex-wrap gap-3">
-                <Link
-                    className={buttonClassName({ variant: 'secondary' })}
-                    href="/">
-                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-                    Back home
-                </Link>
+                <Button asChild variant="secondary">
+                    <Link href="/">
+                        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                        Back home
+                    </Link>
+                </Button>
             </div>
         </Card>
     )

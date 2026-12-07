@@ -5,8 +5,8 @@ import { RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
 
-import Button from '@/components/button'
-import Input from '@/components/input'
+import TextField from '@/components/text-field'
+import { Button } from '@/components/ui/button'
 
 import ConnectedAccountCard from './connected-account-card'
 import RegionPicker from './region-picker'
@@ -59,14 +59,14 @@ export default function WidgetGeneratorForm() {
     return (
         <form className="w-full space-y-5" onSubmit={form.handleSubmit}>
             <div className="grid gap-3 sm:grid-cols-[1fr_112px]">
-                <Input
+                <TextField
                     error={form.formErrors.name}
                     label="Game Name"
                     onChange={form.handleNameChange}
                     placeholder="Hide on bush"
                     value={form.name}
                 />
-                <Input
+                <TextField
                     error={form.formErrors.tag}
                     label="Tag"
                     onChange={form.handleTagChange}
@@ -75,10 +75,7 @@ export default function WidgetGeneratorForm() {
                 />
             </div>
 
-            <RegionPicker
-                onSelect={form.createRegionSelectHandler}
-                value={form.region}
-            />
+            <RegionPicker onSelect={form.setRegion} value={form.region} />
 
             {submitError ? (
                 <p
@@ -88,7 +85,11 @@ export default function WidgetGeneratorForm() {
                 </p>
             ) : null}
 
-            <Button disabled={isPending} fullWidth size="lg" type="submit">
+            <Button
+                className="w-full"
+                disabled={isPending}
+                size="lg"
+                type="submit">
                 {isPending ? (
                     <>
                         <RefreshCw className="h-4 w-4 animate-spin" />

@@ -35,13 +35,6 @@ export function useLookupForm({ lookUp, reset }: LookupFormOptions) {
         []
     )
 
-    const createRegionSelectHandler = useCallback(
-        (value: Region) => () => {
-            setRegion(value)
-        },
-        []
-    )
-
     const handleSubmit = useCallback(
         (event: SubmitEvent<HTMLFormElement>) => {
             event.preventDefault()
@@ -71,13 +64,13 @@ export function useLookupForm({ lookUp, reset }: LookupFormOptions) {
     )
 
     return {
-        createRegionSelectHandler,
         formErrors,
         handleNameChange,
         handleSubmit,
         handleTagChange,
         name,
         region,
+        setRegion,
         tag,
     }
 }
