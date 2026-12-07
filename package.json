@@ -27,7 +27,6 @@
         "knip": "knip",
         "jscpd": "jscpd src",
         "depcruise": "depcruise --config .dependency-cruiser.ts src next.config.ts",
-        "smoke": "bun scripts/smoke.ts",
         "lighthouse": "lhci autorun"
     },
     "knip": {
