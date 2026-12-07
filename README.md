@@ -54,9 +54,6 @@ Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.co
 | `RIOT_API_KEY`       | yes      | none                      | Riot API key, server-side only        |
 | `CACHE_DATABASE_URI` | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
 
-`bun run smoke` reads `SMOKE_BASE_URL` (default `http://127.0.0.1:3003`, the
-port the CI smoke test publishes); the app itself does not.
-
 ## Development
 
 ```bash
@@ -65,7 +62,7 @@ bun run knip && bun run jscpd && bun run depcruise
 bun run build && bun run lighthouse
 ```
 
-`bun run smoke` checks a running server at `SMOKE_BASE_URL`.
+`scripts/smoke.hurl` checks a running server with [Hurl](https://hurl.dev): `hurl --test --variable base=http://127.0.0.1:3003 scripts/smoke.hurl`.
 
 ## Deployment
 
