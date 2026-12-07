@@ -2,8 +2,8 @@ import { useId } from 'react'
 
 import type { RankedQueue } from '@/lib/riot/riot.types'
 
-import Button from '@/components/button'
-import Card from '@/components/card'
+import { Card } from '@/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export interface QueuePickerProps {
     onSelect: (queue: RankedQueue) => void
@@ -32,25 +32,22 @@ export default function CreateQueuePicker({
                 </p>
             </div>
 
-            <div
+            <ToggleGroup
                 aria-labelledby={labelId}
-                className="flex flex-wrap gap-2"
-                role="group">
+                className="flex-wrap"
+                onValueChange={value => {
+                    const option = OPTIONS.find(item => item.value === value)
+                    if (option) onSelect(option.value)
+                }}
+                type="single"
+                value={queue}
+                variant="button">
                 {OPTIONS.map(option => (
-                    <Button
-                        aria-pressed={queue === option.value}
-                        key={option.value}
-                        onClick={() => {
-                            onSelect(option.value)
-                        }}
-                        size="sm"
-                        variant={
-                            queue === option.value ? 'primary' : 'secondary'
-                        }>
+                    <ToggleGroupItem key={option.value} value={option.value}>
                         {option.label}
-                    </Button>
+                    </ToggleGroupItem>
                 ))}
-            </div>
+            </ToggleGroup>
         </Card>
     )
 }

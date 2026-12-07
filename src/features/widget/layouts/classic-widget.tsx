@@ -1,7 +1,8 @@
+import { cn } from 'cn'
+
 import type { MatchEntry } from '@/lib/riot/riot.types'
 
 import ChampionIcon from '@/features/widget/parts/champion-icon'
-import { cn } from '@/lib/cn'
 
 import type { ComputedData } from '../widget.types'
 

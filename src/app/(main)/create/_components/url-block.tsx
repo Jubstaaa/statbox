@@ -2,7 +2,7 @@
 
 import { ExternalLink } from 'lucide-react'
 
-import Card from '@/components/card'
+import { Card } from '@/components/ui/card'
 
 import CreateCopyButton from './copy-button'
 

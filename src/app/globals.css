@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
     --color-bg-base: #07111f;
@@ -16,6 +20,19 @@
     --color-text-subtle: #7a95b3;
     --color-win: #5ef2a2;
     --color-loss: #ff7a8a;
+
+    --color-background: var(--color-bg-base);
+    --color-foreground: var(--color-text);
+    --color-card: var(--color-bg-surface);
+    --color-card-foreground: var(--color-text);
+    --color-primary: var(--color-accent);
+    --color-primary-foreground: var(--color-bg-base);
+    --color-muted: var(--color-bg-soft);
+    --color-muted-foreground: var(--color-text-muted);
+    --color-destructive: var(--color-loss);
+    --color-input: var(--color-border-secondary);
+    --color-ring: var(--color-accent);
+    --font-heading: var(--font-sans);
 }
 
 /* The site background behind the main layout and both error pages. */

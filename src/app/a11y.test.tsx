@@ -10,8 +10,7 @@ import { metadata as privacyMetadata } from '@/app/(main)/privacy/page'
 import { metadata as termsMetadata } from '@/app/(main)/terms/page'
 import GlobalError from '@/app/global-error'
 import NotFound from '@/app/not-found'
-import Chip from '@/components/chip'
-import Input from '@/components/input'
+import TextField from '@/components/text-field'
 import RegionPicker from '@/features/widget-generator/region-picker'
 import DdragonProvider from '@/features/widget/ddragon-provider'
 import ChampionIcon from '@/features/widget/parts/champion-icon'
@@ -20,7 +19,6 @@ import ProfileIcon from '@/features/widget/parts/profile-icon'
 
 const render = (element: ReactElement) => renderToStaticMarkup(element)
 const noop = () => undefined
-const selectRegion = () => noop
 
 const NESTED_CONTROL = /<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<button/
 
@@ -87,28 +85,30 @@ describe('accessible markup', () => {
         )
     })
 
-    it('exposes the selected state of a chip', () => {
-        expect(render(<Chip active>KR</Chip>)).toContain('aria-pressed="true"')
-        expect(render(<Chip>KR</Chip>)).toContain('aria-pressed="false"')
+    it('exposes the selected region as a checked radio', () => {
+        const html = render(<RegionPicker onSelect={noop} value="KR" />)
+
+        expect(html).toMatch(
+            /<button[^>]*role="radio"[^>]*aria-checked="true"[^>]*>KR</
+        )
+        expect(html.match(/aria-checked="true"/g)).toHaveLength(1)
     })
 
     it('groups the region chips under a visible label', () => {
-        const html = render(<RegionPicker onSelect={selectRegion} value="KR" />)
+        const html = render(<RegionPicker onSelect={noop} value="KR" />)
         const labelId = /<span[^>]*id="([^"]+)"[^>]*>Region<\/span>/.exec(
             html
         )?.[1]
 
         expect(labelId).toBeDefined()
-        const group = /<div[^>]*role="group"[^>]*>/.exec(html)?.[0]
+        const group = /<div[^>]*role="radiogroup"[^>]*>/.exec(html)?.[0]
 
         expect(group).toContain(`aria-labelledby="${labelId}"`)
     })
 
     it('links an input to its error message', () => {
-        const html = render(<Input error="Tag is required" label="Tag" />)
-        const errorId = /<span[^>]*id="([^"]+)"[^>]*>Tag is required/.exec(
-            html
-        )?.[1]
+        const html = render(<TextField error="Tag is required" label="Tag" />)
+        const errorId = /id="([^"]+)"[^>]*>Tag is required/.exec(html)?.[1]
 
         expect(errorId).toBeDefined()
         expect(html).toContain('aria-invalid="true"')
@@ -117,10 +117,10 @@ describe('accessible markup', () => {
     })
 
     it('leaves a valid input without an error association', () => {
-        const html = render(<Input label="Tag" />)
+        const html = render(<TextField label="Tag" />)
 
-        expect(html).not.toContain('aria-invalid')
-        expect(html).not.toContain('aria-describedby')
+        expect(html).not.toContain('aria-invalid="')
+        expect(html).not.toContain('aria-describedby="')
     })
 
     it('treats the profile icon as decoration next to the name', () => {

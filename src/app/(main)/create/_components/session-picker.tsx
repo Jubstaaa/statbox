@@ -2,8 +2,8 @@ import { useId } from 'react'
 
 import type { SessionMode } from '@/lib/widget-link'
 
-import Button from '@/components/button'
-import Card from '@/components/card'
+import { Card } from '@/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export interface SessionPickerProps {
     maxSessionTime: string
@@ -40,25 +40,22 @@ export default function CreateSessionPicker({
                 </p>
             </div>
 
-            <div
+            <ToggleGroup
                 aria-labelledby={labelId}
-                className="flex flex-wrap gap-2"
-                role="group">
+                className="flex-wrap"
+                onValueChange={value => {
+                    const option = OPTIONS.find(item => item.value === value)
+                    if (option) onModeChange(option.value)
+                }}
+                type="single"
+                value={mode}
+                variant="button">
                 {OPTIONS.map(option => (
-                    <Button
-                        aria-pressed={mode === option.value}
-                        key={option.value}
-                        onClick={() => {
-                            onModeChange(option.value)
-                        }}
-                        size="sm"
-                        variant={
-                            mode === option.value ? 'primary' : 'secondary'
-                        }>
+                    <ToggleGroupItem key={option.value} value={option.value}>
                         {option.label}
-                    </Button>
+                    </ToggleGroupItem>
                 ))}
-            </div>
+            </ToggleGroup>
 
             {mode === 'from-time' ? (
                 <div className="space-y-1.5">

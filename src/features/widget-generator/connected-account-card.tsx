@@ -2,8 +2,8 @@ import { RefreshCw } from 'lucide-react'
 
 import type { RiotData } from '@/lib/riot/riot.types'
 
-import Button from '@/components/button'
-import Card from '@/components/card'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import PlayerSummary from '@/features/widget/parts/player-summary'
 import { TIER_COLORS } from '@/features/widget/widget.constants'
 
@@ -38,7 +38,7 @@ export default function ConnectedAccountCard({
                         Restoring your last builder session.
                     </p>
                 </div>
-                <Button disabled fullWidth size="lg">
+                <Button className="w-full" disabled size="lg">
                     <RefreshCw className="h-4 w-4 animate-spin" />
                     Loading account...
                 </Button>
@@ -64,13 +64,16 @@ export default function ConnectedAccountCard({
 
                 {needsNewAccount ? (
                     <Button
-                        fullWidth
+                        className="w-full"
                         onClick={onChangeAccount}
                         variant="secondary">
                         Change account
                     </Button>
                 ) : (
-                    <Button fullWidth onClick={onRetry} variant="secondary">
+                    <Button
+                        className="w-full"
+                        onClick={onRetry}
+                        variant="secondary">
                         Try again
                     </Button>
                 )}

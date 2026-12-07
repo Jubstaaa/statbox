@@ -1,8 +1,8 @@
 'use client'
 
 import Badge from '@/app/(main)/_components/badge'
-import Button from '@/components/button'
-import Card from '@/components/card'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { useCreatePage } from '@/features/widget-generator/use-create-page'
 import PlayerSummary from '@/features/widget/parts/player-summary'
 

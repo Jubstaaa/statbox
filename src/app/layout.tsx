@@ -60,8 +60,7 @@ export default async function RootLayout({
 
     return (
         <html className="dark" lang="en">
-            <body
-                className={`${inter.className} bg-background text-foreground`}>
+            <body className={inter.className}>
                 <DdragonProvider version={ddragonVersion}>
                     <QueryProvider>{children}</QueryProvider>
                 </DdragonProvider>

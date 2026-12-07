@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { cn } from 'cn'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 
@@ -8,7 +9,6 @@ import { summonerQueryOptions } from '@/features/widget-generator/widget-generat
 import { describeWidgetError } from '@/features/widget-generator/widget-generator.messages'
 import Widget from '@/features/widget/widget'
 import { POLL_INTERVAL } from '@/features/widget/widget.constants'
-import { cn } from '@/lib/cn'
 
 import { resolveWidgetTarget } from './widget-target'
 

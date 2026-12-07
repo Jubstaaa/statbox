@@ -75,7 +75,7 @@ function submitRiotId() {
     fireEvent.change(screen.getByLabelText(/tag/i), {
         target: { value: 'KR1' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'KR' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'KR' }))
     fireEvent.click(screen.getByRole('button', { name: /continue/i }))
 }
 

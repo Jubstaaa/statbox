@@ -2,9 +2,9 @@ import { useId } from 'react'
 
 import type { WidgetStyle } from '@/lib/riot/riot.types'
 
-import Card from '@/components/card'
+import { Card } from '@/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { STYLES } from '@/features/widget-generator/widget-generator.constants'
-import { cn } from '@/lib/cn'
 
 export interface LayoutPickerProps {
     onSelect: (style: WidgetStyle) => void
@@ -29,36 +29,28 @@ export default function CreateLayoutPicker({
                 </p>
             </div>
 
-            <div aria-labelledby={labelId} className="space-y-2" role="group">
+            <ToggleGroup
+                aria-labelledby={labelId}
+                className="w-full"
+                onValueChange={value => {
+                    const item = STYLES.find(entry => entry.id === value)
+                    if (item) onSelect(item.id)
+                }}
+                orientation="vertical"
+                type="single"
+                value={style}
+                variant="card">
                 {STYLES.map(item => (
-                    <button
-                        aria-pressed={style === item.id}
-                        className={cn(
-                            'block w-full rounded-2xl border px-3.5 py-3 text-left transition',
-                            style === item.id
-                                ? 'border-accent bg-accent text-bg-base'
-                                : 'border-border-secondary bg-bg-elevated text-text hover:border-border-hover'
-                        )}
-                        key={item.id}
-                        onClick={() => {
-                            onSelect(item.id)
-                        }}
-                        type="button">
+                    <ToggleGroupItem key={item.id} value={item.id}>
                         <span className="block text-xs font-semibold">
                             {item.label}
                         </span>
-                        <span
-                            className={cn(
-                                'mt-0.5 block text-xs',
-                                style === item.id
-                                    ? 'text-bg-base/75'
-                                    : 'text-text-subtle'
-                            )}>
+                        <span className="text-text-subtle group-data-[state=on]/toggle:text-bg-base/75 mt-0.5 block text-xs">
                             {item.desc}
                         </span>
-                    </button>
+                    </ToggleGroupItem>
                 ))}
-            </div>
+            </ToggleGroup>
         </Card>
     )
 }

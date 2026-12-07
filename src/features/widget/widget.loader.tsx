@@ -1,5 +1,6 @@
-import Spinner from '@/components/spinner'
-import { cn } from '@/lib/cn'
+import { cn } from 'cn'
+
+import { Spinner } from '@/components/ui/spinner'
 
 import type { WidgetFrameProps } from './widget.types'
 
