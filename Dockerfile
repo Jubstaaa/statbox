@@ -26,9 +26,11 @@ FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f
 COPY --from=oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b /usr/local/bin/bun /usr/local/bin/bun
 RUN apk add --no-cache libc6-compat git \
     && ln -s bun /usr/local/bin/bunx \
-    && git config --system safe.directory /app \
-    && install -d -o node -g node /app/node_modules /app/.next /app/data
-WORKDIR /app
+    && git config --system safe.directory /workspace \
+    && install -d -o node -g node /workspace/node_modules /workspace/.next /workspace/data
+# Not /app: eslint-plugin-next skips its app-directory rules for any path containing /app/,
+# so lint in the container would check less than lint in CI.
+WORKDIR /workspace
 USER node
 EXPOSE 3000
 ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]

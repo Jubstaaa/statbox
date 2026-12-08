@@ -44,7 +44,7 @@ docker compose up --watch
 
 Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.com) in `.env`. A development key expires every 24 hours, so a widget that worked yesterday usually needs a fresh key. The app starts with the placeholder key, but Riot API calls fail until the key is real.
 
-This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The response cache lives in the `data` volume at `/app/data/statbox-cache.db`.
+This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The response cache lives in the `data` volume at `/workspace/data/statbox-cache.db`.
 
 Install the lefthook `pre-push` hook once; it runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push:
 
