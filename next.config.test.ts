@@ -64,6 +64,12 @@ describe('security headers', () => {
     })
 })
 
+describe('response headers', () => {
+    it('does not advertise Next.js in X-Powered-By', () => {
+        expect(nextConfig.poweredByHeader).toBe(false)
+    })
+})
+
 describe('performance config', () => {
     it('inlines the Tailwind stylesheet so it does not block first render', () => {
         expect(nextConfig.experimental?.inlineCss).toBe(true)
