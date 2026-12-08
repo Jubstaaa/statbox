@@ -14,7 +14,7 @@
         "url": "https://github.com/Jubstaaa/statbox.git"
     },
     "scripts": {
-        "dev": "next dev -H 0.0.0.0 -p 3000",
+        "dev": "next dev",
         "build": "next build",
         "start": "next start",
         "lint": "next typegen && eslint --max-warnings 0",
