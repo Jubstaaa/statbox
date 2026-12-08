@@ -26,18 +26,24 @@ describe('createRateLimiter', () => {
 })
 
 describe('clientKey', () => {
-    it('prefers x-real-ip, then the proxy-appended forwarded entry', () => {
-        expect(
-            clientKey(new Headers({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }))
-        ).toBe('2.2.2.2')
+    it('reads cf-connecting-ip and ignores x-real-ip and x-forwarded-for', () => {
         expect(
             clientKey(
                 new Headers({
+                    'cf-connecting-ip': '3.3.3.3',
                     'x-forwarded-for': '9.9.9.9',
-                    'x-real-ip': '3.3.3.3',
+                    'x-real-ip': '8.8.8.8',
                 })
             )
         ).toBe('3.3.3.3')
+        expect(
+            clientKey(
+                new Headers({
+                    'x-forwarded-for': '1.1.1.1, 2.2.2.2',
+                    'x-real-ip': '8.8.8.8',
+                })
+            )
+        ).toBe('unknown')
         expect(clientKey(new Headers())).toBe('unknown')
     })
 })
