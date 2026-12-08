@@ -1,0 +1,6 @@
+{
+    "name": "statbox",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "dev",
+    "workspaceFolder": "/workspace"
+}

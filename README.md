@@ -35,15 +35,22 @@ A Next.js standalone app. The widget settings travel in the URL payload, the bui
 
 ## Getting started
 
-Requires Bun and Node.js 26; Bun installs, and `next`, `vitest` and `tsc` run on the Node on your `PATH`.
+Requires Docker only.
 
-```bash
-bun install
-cp .env.example .env.local
-bun run dev
+```sh
+cp .env.example .env
+docker compose up --watch
 ```
 
-Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.com) in `.env.local`. A development key expires every 24 hours, so a widget that worked yesterday usually needs a fresh key.
+Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.com) in `.env`. A development key expires every 24 hours, so a widget that worked yesterday usually needs a fresh key. The app starts with the placeholder key, but Riot API calls fail until the key is real.
+
+This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The response cache lives in the `data` volume at `/workspace/data/statbox-cache.db`.
+
+Install the lefthook `pre-push` hook once; it runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push:
+
+```sh
+docker compose run --rm dev bunx lefthook install
+```
 
 ### Environment
 
@@ -56,11 +63,11 @@ Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.co
 
 ## Development
 
-```bash
-bun run format:check && bun run lint && bun run typecheck && bun run test
-bun run knip && bun run jscpd && bun run depcruise
-bun run build && bun run lighthouse
+```sh
+docker compose run --rm dev bun run verify
 ```
+
+Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not ship; the `lighthouse` job of CI runs it on every pull request.
 
 `scripts/smoke.hurl` checks a running server with [Hurl](https://hurl.dev): `hurl --test --variable base=http://127.0.0.1:3003 scripts/smoke.hurl`.
 

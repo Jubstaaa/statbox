@@ -1,0 +1,28 @@
+services:
+    dev:
+        build:
+            target: dev
+        command: [bun, run, dev, -H, 0.0.0.0, -p, '3000']
+        ports:
+            - 127.0.0.1:3000:3000
+        volumes:
+            - .:/workspace
+            - node_modules:/workspace/node_modules
+            - next:/workspace/.next
+            - data:/workspace/data
+        env_file:
+            - path: .env
+              required: false
+        environment:
+            CACHE_DATABASE_URI: file:/workspace/data/statbox-cache.db
+        develop:
+            watch:
+                - path: package.json
+                  action: restart
+                - path: bun.lock
+                  action: restart
+
+volumes:
+    node_modules:
+    next:
+    data:
