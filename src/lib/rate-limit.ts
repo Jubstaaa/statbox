@@ -5,11 +5,7 @@ export interface RateLimiter {
 }
 
 export function clientKey(headers: Headers): string {
-    const real = headers.get('x-real-ip')?.trim()
-    if (real) return real
-    const forwarded = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
-
-    return forwarded || 'unknown'
+    return headers.get('cf-connecting-ip')?.trim() || 'unknown'
 }
 
 export function createRateLimiter({

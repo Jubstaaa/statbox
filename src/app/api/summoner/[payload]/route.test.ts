@@ -145,7 +145,7 @@ describe('GET /api/summoner/[payload] rate limit', () => {
         for (let i = 0; i < 61; i += 1) {
             const request = new NextRequest(
                 `https://statbox.live/api/summoner/${PUUID}?region=KR`,
-                { headers: { 'x-real-ip': '203.0.113.7' } }
+                { headers: { 'cf-connecting-ip': '203.0.113.7' } }
             )
             const response = await GET(request, {
                 params: Promise.resolve({ payload: PUUID }),
