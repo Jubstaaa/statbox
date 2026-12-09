@@ -67,7 +67,7 @@ docker compose run --rm dev bunx lefthook install
 docker compose run --rm dev bun run verify
 ```
 
-Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not ship; the `lighthouse` job of CI runs it on pull requests that change the site.
+Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not ship; the `lighthouse` job of CI runs it on pull requests that change the site, next to a Playwright smoke test of the same pages in Chromium, Firefox and WebKit at desktop and mobile sizes.
 
 `scripts/smoke.hurl` checks a running server with [Hurl](https://hurl.dev): `hurl --test --variable base=http://127.0.0.1:3003 scripts/smoke.hurl`.
 
