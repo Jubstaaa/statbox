@@ -29,7 +29,7 @@ runs:
               build-args: |
                   NEXT_PUBLIC_GLITCHTIP_DSN=${{ inputs.glitchtip-dsn }}
                   NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
-        - uses: Jubstaaa/deploy-actions/image-scan@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        - uses: Jubstaaa/deploy-actions/image-scan@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
           with:
               image: ${{ inputs.image }}:${{ inputs.tag }}
         - name: Start the image
@@ -56,7 +56,7 @@ runs:
                   "$IMAGE_REF"
               curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors \
                   --max-time 5 http://127.0.0.1:3003/api/health > /dev/null
-        - uses: Jubstaaa/deploy-actions/setup-hurl@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        - uses: Jubstaaa/deploy-actions/setup-hurl@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
         - name: Smoke test
           shell: bash
           run: hurl --test --max-time 10 --variable base=http://127.0.0.1:3003 scripts/smoke.hurl
