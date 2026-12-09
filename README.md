@@ -46,7 +46,7 @@ Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.co
 
 This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The response cache lives in the `data` volume at `/workspace/data/statbox-cache.db`.
 
-Install the lefthook `pre-push` hook once; it runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push:
+Install the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs) once; they run in the container: `next typegen` (the `generate` script), then ESLint and Prettier on the staged files before each commit, and `typecheck` before each push:
 
 ```sh
 docker compose run --rm dev bunx lefthook install
@@ -67,18 +67,18 @@ docker compose run --rm dev bunx lefthook install
 docker compose run --rm dev bun run verify
 ```
 
-Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not ship; the `lighthouse` job of CI runs it on every pull request.
+Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not ship; the `lighthouse` job of CI runs it on pull requests that change the site.
 
 `scripts/smoke.hurl` checks a running server with [Hurl](https://hurl.dev): `hurl --test --variable base=http://127.0.0.1:3003 scripts/smoke.hurl`.
 
 ## Deployment
 
-Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request runs the quality gate and Lighthouse CI, then builds, scans and smoke-tests the image under the limits of `config/deploy.yml` and pushes and attests it under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving.
+Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), after CI passed for the same commit. A pull request runs the quality gate and Lighthouse CI, then builds, scans and smoke-tests the image under the limits of `config/deploy.yml` and pushes and attests it under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new; a commit that changes nothing the image is built from deploys nothing. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving.
 
-To roll back, run the Deploy workflow with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to:
+To roll back, run the Deploy workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to:
 
 ```bash
-gh workflow run deploy.yml --ref main -f image_tag=<full-40-char-sha>
+gh workflow run deploy.yml --ref main -f version=<full-40-char-sha>
 ```
 
 The response cache in `/opt/statbox/data` is a cache only: it is not snapshotted, and deleting it costs nothing but Riot API calls.

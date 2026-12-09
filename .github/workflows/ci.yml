@@ -16,7 +16,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
             env: |
@@ -25,6 +25,7 @@ jobs:
 
     image:
         needs: gate
+        if: ${{ github.event_name == 'pull_request' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -33,7 +34,7 @@ jobs:
             id-token: write
             attestations: write
         env:
-            PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+            PUSH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -45,8 +46,8 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
-              if: github.event_name == 'pull_request' && env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+              if: env.PUSH == 'true'
+              uses: Jubstaaa/deploy-actions/image-tag@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -78,9 +79,34 @@ jobs:
                   subject-name: ${{ env.IMAGE }}
                   subject-digest: ${{ steps.push.outputs.digest }}
 
-    lighthouse:
+    pages-changed:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        permissions:
+            pull-requests: read
+        outputs:
+            pages: ${{ steps.filter.outputs.pages }}
+        steps:
+            - id: filter
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  filters: |
+                      pages:
+                        - src/**
+                        - public/**
+                        - next.config.ts
+                        - postcss.config.mjs
+                        - tsconfig.json
+                        - package.json
+                        - bun.lock
+                        - lighthouserc.json
+                        - .github/workflows/ci.yml
+
+    lighthouse:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
             env: |
@@ -89,7 +115,7 @@ jobs:
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@657b62bdfbe6ba4bb3b9ed67168f12bac77b6249 # v6.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
             env: |
@@ -98,11 +124,11 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, image, lighthouse, visual]
+        needs: [gate, image, pages-changed, lighthouse, visual]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: ${{ github.event_name != 'pull_request' && 'lighthouse, visual' || '' }}
+                  allowed-skips: image, pages-changed, lighthouse, visual
                   jobs: ${{ toJSON(needs) }}
