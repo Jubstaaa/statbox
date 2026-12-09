@@ -15,6 +15,7 @@
     },
     "scripts": {
         "dev": "next dev",
+        "generate": "next typegen",
         "build": "next build",
         "start": "next start",
         "lint": "next typegen && eslint --max-warnings 0",
