@@ -16,7 +16,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
             env: |
@@ -47,7 +47,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+              uses: Jubstaaa/deploy-actions/image-tag@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -106,29 +106,37 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
             env: |
                 RIOT_API_KEY=build-time-placeholder
                 NEXT_TELEMETRY_DISABLED=1
 
-    visual:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+    smoke:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
+            build-script: build
+            start-command: env RIOT_API_KEY=build-time-placeholder bun run start -p 3000
+            base-urls: http://localhost:3000
+            paths: |
+                /
+                /privacy
+                /terms
             env: |
                 RIOT_API_KEY=build-time-placeholder
                 NEXT_TELEMETRY_DISABLED=1
 
     check:
         if: always()
-        needs: [gate, image, pages-changed, lighthouse, visual]
+        needs: [gate, image, pages-changed, lighthouse, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: image, pages-changed, lighthouse, visual
+                  allowed-skips: image, pages-changed, lighthouse, smoke
                   jobs: ${{ toJSON(needs) }}
