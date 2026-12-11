@@ -1,3 +1,6 @@
-import { initGlitchtip } from '@/lib/glitchtip'
+import { initGlitchtip } from '@jubstaa/glitchtip/next'
 
-initGlitchtip(process.env.NEXT_PUBLIC_GLITCHTIP_DSN)
+initGlitchtip({
+    dsn: process.env.NEXT_PUBLIC_GLITCHTIP_DSN,
+    release: process.env.NEXT_PUBLIC_GIT_SHA,
+})

@@ -6,7 +6,7 @@
       "name": "statbox",
       "dependencies": {
         "@icons-pack/react-simple-icons": "^13.16.0",
-        "@jubstaa/glitchtip": "^1.0.1",
+        "@jubstaa/glitchtip": "^1.1.0",
         "@keyv/sqlite": "^6.1.0",
         "@sentry/nextjs": "^11.23.0",
         "@tanstack/react-query": "^5.108.1",
@@ -258,7 +258,7 @@
 
     "@jubstaa/config": ["@jubstaa/config@3.25.0", "", { "dependencies": { "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1", "@vitest/eslint-plugin": "^1.6.28", "eslint-config-prettier": "^10.1.9", "eslint-plugin-better-tailwindcss": "^4.11.0", "eslint-plugin-check-file": "^3.3.2", "eslint-plugin-depend": "^1.5.0", "eslint-plugin-jest": "^29.17.4", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-perfectionist": "^5.14.0", "eslint-plugin-regexp": "^3.3.3", "eslint-plugin-unicorn": "^80.0.0", "jiti": "^2.7.0", "prettier-plugin-packagejson": "^3.1.0", "prettier-plugin-tailwindcss": "^0.8.1", "typescript-eslint": "^8.74.0" }, "peerDependencies": { "eslint": "^10.0.0", "eslint-config-next": ">=15", "eslint-plugin-react-hooks": "^5.0.0 || ^6.0.0 || ^7.0.0", "eslint-plugin-react-refresh": "^0.4.0 || ^0.5.0", "prettier": "^3.0.0", "size-limit": "^14.0.0", "typescript": "^5.0.0 || ^6.0.0" }, "optionalPeers": ["eslint-config-next", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh", "size-limit"] }, "sha512-Cje22pDoIoeUZI1+hAYOlb/mRVkRpK9YwzMBdnNG1+wgi9GiJEZzglE7ibXtzzI21JmIFRcxt5pSs/Tw3rRbWQ=="],
 
-    "@jubstaa/glitchtip": ["@jubstaa/glitchtip@1.0.1", "", { "peerDependencies": { "@sentry/core": "^10.75.0 || ^11.0.0" } }, "sha512-isbnNWqzIYgBnmRROK8+pQtHCBgd4CRLC0OzMFdP/dFnQYfA93MSmsMEQIOEwpbG79zy2vPMrg57enNLeyhhEQ=="],
+    "@jubstaa/glitchtip": ["@jubstaa/glitchtip@1.1.0", "", { "peerDependencies": { "@sentry/core": "^10.75.0 || ^11.0.0", "@sentry/nextjs": "^11.0.0" }, "optionalPeers": ["@sentry/nextjs"] }, "sha512-Fj0VzV5eknKui27oRnQ2u487bwttU4e6TbJXEGVK5nO+gq4jsQjE6i0G0bqJMeZygMyUJ5SbAy1T6l8GIVnh5w=="],
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 

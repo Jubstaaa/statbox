@@ -1,9 +1,9 @@
 'use client'
 
+import { reportRenderError } from '@jubstaa/glitchtip/next'
 import { useEffect } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { reportRenderError } from '@/lib/glitchtip'
 
 export default function GlobalError({
     error,

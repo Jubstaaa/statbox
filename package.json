@@ -43,7 +43,7 @@
     },
     "dependencies": {
         "@icons-pack/react-simple-icons": "^13.16.0",
-        "@jubstaa/glitchtip": "^1.0.1",
+        "@jubstaa/glitchtip": "^1.1.0",
         "@keyv/sqlite": "^6.1.0",
         "@sentry/nextjs": "^11.23.0",
         "@tanstack/react-query": "^5.108.1",

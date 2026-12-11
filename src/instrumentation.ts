@@ -1,9 +1,11 @@
+import { initGlitchtip } from '@jubstaa/glitchtip/next'
 import * as Sentry from '@sentry/nextjs'
 
-import { initGlitchtip } from '@/lib/glitchtip'
-
 export async function register() {
-    initGlitchtip(process.env.GLITCHTIP_DSN)
+    initGlitchtip({
+        dsn: process.env.GLITCHTIP_DSN,
+        release: process.env.NEXT_PUBLIC_GIT_SHA,
+    })
     if (process.env.NEXT_RUNTIME !== 'nodejs') return
 
     const { checkCacheHealth } = await import('@/lib/cache')
