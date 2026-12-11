@@ -1,11 +1,9 @@
 import { cn } from 'cn'
 
-import { GAME_COLORS } from '../widget.constants'
-
 const TONE_STYLES = {
     blue: {
-        bg: `border-[${GAME_COLORS.accent}40] bg-[${GAME_COLORS.accent}14]`,
-        text: `text-[${GAME_COLORS.accent}]`,
+        bg: 'bg-game-accent/8 border-game-accent/25',
+        text: 'text-game-accent',
     },
     loss: { bg: 'bg-loss/8 border-loss/25', text: 'text-loss' },
     win: { bg: 'bg-win/8 border-win/25', text: 'text-win' },
