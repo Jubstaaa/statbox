@@ -10,6 +10,7 @@ const config: IConfiguration = {
                     '\\.d\\.ts$',
                     '\\.test\\.tsx?$',
                     '^[^/]+\\.config\\.(ts|mts|mjs|cjs)$',
+                    '^src/instrumentation(-client)?\\.ts$',
                     '^src/app/.*/(page|layout|not-found|error|global-error|loading|route|template|default|opengraph-image|twitter-image|icon|apple-icon|manifest|robots|sitemap)\\.(tsx?|js)$',
                     '^src/app/(page|layout|not-found|error|global-error|loading|route|template|default|opengraph-image|twitter-image|icon|apple-icon|manifest|robots|sitemap)\\.(tsx?|js)$',
                 ],
