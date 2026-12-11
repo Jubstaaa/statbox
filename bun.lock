@@ -6,7 +6,7 @@
       "name": "statbox",
       "dependencies": {
         "@icons-pack/react-simple-icons": "^13.16.0",
-        "@jubstaa/glitchtip": "^1.0.0",
+        "@jubstaa/glitchtip": "^1.0.1",
         "@keyv/sqlite": "^6.1.0",
         "@sentry/nextjs": "^11.23.0",
         "@tanstack/react-query": "^5.108.1",
@@ -258,7 +258,7 @@
 
     "@jubstaa/config": ["@jubstaa/config@3.19.0", "", { "dependencies": { "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1", "eslint-config-prettier": "^10.1.9", "eslint-plugin-better-tailwindcss": "^4.11.0", "eslint-plugin-check-file": "^3.3.2", "eslint-plugin-depend": "^1.5.0", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-no-comments": "^1.2.1", "eslint-plugin-perfectionist": "^5.14.0", "eslint-plugin-regexp": "^3.3.3", "eslint-plugin-unicorn": "^80.0.0", "jiti": "^2.7.0", "prettier-plugin-packagejson": "^3.1.0", "prettier-plugin-tailwindcss": "^0.8.1", "typescript-eslint": "^8.74.0" }, "peerDependencies": { "eslint": "^10.0.0", "eslint-config-next": ">=15", "eslint-plugin-react-hooks": "^5.0.0 || ^6.0.0 || ^7.0.0", "eslint-plugin-react-refresh": "^0.4.0 || ^0.5.0", "prettier": "^3.0.0", "size-limit": "^14.0.0", "typescript": "^5.0.0 || ^6.0.0" }, "optionalPeers": ["eslint-config-next", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh", "size-limit"] }, "sha512-E+QSV3BKtCDnEezxOSmlR4Df/PSgh6PTNtpm24Ajt6frD8Y4pSBmG31ieq2kVmH9a5nx+CU8ifHRQjTcAYKn/Q=="],
 
-    "@jubstaa/glitchtip": ["@jubstaa/glitchtip@1.0.0", "", { "peerDependencies": { "@sentry/core": "^10.78.0 || ^11.0.0" } }, "sha512-r/AVlnolpBOQOyuPU5oWVuuX8VdY/ShCZys8ustcIV8gN/MvibVNvnkL/pWysxJrjlVhf8j06V8x9UHf9P2fQg=="],
+    "@jubstaa/glitchtip": ["@jubstaa/glitchtip@1.0.1", "", { "peerDependencies": { "@sentry/core": "^10.75.0 || ^11.0.0" } }, "sha512-isbnNWqzIYgBnmRROK8+pQtHCBgd4CRLC0OzMFdP/dFnQYfA93MSmsMEQIOEwpbG79zy2vPMrg57enNLeyhhEQ=="],
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
