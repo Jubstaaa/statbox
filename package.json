@@ -69,7 +69,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "^4.0.0",
+        "@jubstaa/config": "^4.1.1",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
