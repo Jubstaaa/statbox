@@ -1,6 +1,7 @@
 import {
     getRiotErrorStatus,
     RiotRateLimitedError,
+    RiotTimeoutError,
 } from '@/lib/riot/riot.errors'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -25,6 +26,12 @@ export function riotFailureResponse(route: string, error: unknown) {
         return errorResponse(503, 'Riot API is busy, try again shortly', {
             'Retry-After': String(error.retryAfterSeconds),
         })
+    }
+
+    if (error instanceof RiotTimeoutError) {
+        console.error(`[${route}] Riot request timed out`, { error })
+
+        return errorResponse(504, 'Riot API did not answer in time')
     }
 
     const status = getRiotErrorStatus(error)

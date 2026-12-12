@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server'
 import { GenericError } from 'twisted'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { RiotRateLimitedError } from '@/lib/riot/riot.errors'
+import { RiotRateLimitedError, RiotTimeoutError } from '@/lib/riot/riot.errors'
 import { buildWidgetUrl } from '@/lib/widget-link'
 import { buildOverlongValidSegment } from '@/lib/widget-link.fixtures'
 
@@ -122,6 +122,16 @@ describe('GET /api/summoner/[payload]', () => {
 
         expect(response.status).toBe(503)
         expect(response.headers.get('retry-after')).toBe('42')
+        expect(response.headers.get('cache-control')).toBe('no-store')
+    })
+
+    it('answers 504 when Riot does not answer in time', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        fetchRiotDataByPuuid.mockRejectedValue(new RiotTimeoutError(8000))
+
+        const response = await call(PUUID, '?region=KR')
+
+        expect(response.status).toBe(504)
         expect(response.headers.get('cache-control')).toBe('no-store')
     })
 

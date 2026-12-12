@@ -15,6 +15,14 @@ export class RiotRateLimitedError extends Error {
     }
 }
 
+export class RiotTimeoutError extends Error {
+    override readonly name = 'RiotTimeoutError'
+
+    constructor(readonly timeoutMs: number) {
+        super(`Riot API did not answer within ${timeoutMs}ms`)
+    }
+}
+
 export function getRiotErrorStatus(error: unknown): number | undefined {
     if (typeof error !== 'object' || error === null) return undefined
     if (!('status' in error) || typeof error.status !== 'number')

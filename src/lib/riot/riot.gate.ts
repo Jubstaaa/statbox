@@ -2,7 +2,7 @@ import pThrottle from 'p-throttle'
 import pTimeout from 'p-timeout'
 import { RateLimitError } from 'twisted'
 
-import { RiotRateLimitedError } from './riot.errors'
+import { RiotRateLimitedError, RiotTimeoutError } from './riot.errors'
 
 const DEFAULT_RETRY_AFTER_SECONDS = 10
 
@@ -12,6 +12,7 @@ const SHORT_WINDOW = { interval: 1000, limit: 20 }
 const LONG_WINDOW = { interval: 120_000, limit: 100 }
 
 const MAX_QUEUE_WAIT_MS = 10_000
+const REQUEST_TIMEOUT_MS = 8000
 const BUDGET_RETRY_AFTER_SECONDS = 30
 
 const SHORT_QUEUE_CAP =
@@ -49,7 +50,10 @@ export async function callRiot<T>(
     await waitForBudget(routing)
 
     try {
-        return await request()
+        return await pTimeout(request(), {
+            message: new RiotTimeoutError(REQUEST_TIMEOUT_MS),
+            milliseconds: REQUEST_TIMEOUT_MS,
+        })
     } catch (error) {
         if (!(error instanceof RateLimitError)) throw error
 
