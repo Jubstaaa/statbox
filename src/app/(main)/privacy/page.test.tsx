@@ -17,8 +17,12 @@ describe('privacy page', () => {
         expect(text).toContain('PUUID')
     })
 
-    it('discloses the cache snapshots each deploy keeps', () => {
-        expect(pageText()).toMatch(/three[^.]*snapshots/i)
+    it('says the widget data is kept for five minutes', () => {
+        expect(pageText()).toMatch(/widget data[^.]*five minutes/i)
+    })
+
+    it('does not claim cache snapshots the deploy never takes', () => {
+        expect(pageText()).not.toMatch(/snapshot/i)
     })
 
     it('names Cloudflare among the services that see requests', () => {
