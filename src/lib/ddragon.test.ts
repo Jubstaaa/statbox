@@ -43,6 +43,16 @@ describe('getDdragonVersion', () => {
         expect(await getDdragonVersion()).toBe('16.23.1')
     })
 
+    it('bounds the lookup with a timeout', async () => {
+        respondWith(['16.23.1'])
+
+        await getDdragonVersion()
+
+        expect(vi.mocked(fetch).mock.calls[0]?.[1]?.signal).toBeInstanceOf(
+            AbortSignal
+        )
+    })
+
     it('keeps the last good version when the lookup fails', async () => {
         respondWith(['16.23.1'])
         await getDdragonVersion()

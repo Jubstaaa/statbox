@@ -7,9 +7,7 @@ const { RIOT_API_KEY } = z
     .parse(process.env)
 
 const options = {
-    concurrency: 8,
     key: RIOT_API_KEY,
-
     rateLimitRetry: false,
 }
 

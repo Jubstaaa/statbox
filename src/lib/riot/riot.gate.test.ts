@@ -1,7 +1,7 @@
 import { GenericError, RateLimitError } from 'twisted'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { RiotRateLimitedError } from './riot.errors'
+import { RiotRateLimitedError, RiotTimeoutError } from './riot.errors'
 import { callRiot } from './riot.gate'
 
 type RateLimits = ConstructorParameters<typeof RateLimitError>[0]
@@ -50,6 +50,18 @@ describe('callRiot', () => {
 
         vi.advanceTimersByTime(20_000)
         await expect(callRiot('na1', request)).resolves.toBe('ok')
+    })
+
+    it('gives up on a request Riot never answers', async () => {
+        const pending = callRiot(
+            'tr1',
+            () => new Promise(() => undefined)
+        ).catch((caught: unknown) => caught)
+
+        await vi.advanceTimersByTimeAsync(8000)
+
+        expect(await pending).toBeInstanceOf(RiotTimeoutError)
+        await expect(callRiot('tr1', async () => 'ok')).resolves.toBe('ok')
     })
 
     it('only backs off the routing value that was rate limited', async () => {
