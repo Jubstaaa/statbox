@@ -13,6 +13,7 @@ export async function register() {
         await checkCacheHealth()
     } catch (error) {
         console.error('[cache] could not open the cache at startup:', error)
+        Sentry.captureException(error, { tags: { cache: 'startup' } })
     }
 }
 

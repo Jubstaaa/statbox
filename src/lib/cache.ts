@@ -1,4 +1,5 @@
 import KeyvSqlite from '@keyv/sqlite'
+import * as Sentry from '@sentry/nextjs'
 import Keyv from 'keyv'
 
 export interface Cache {
@@ -30,7 +31,7 @@ export function getCache({ namespace }: { namespace: string }): Cache {
             try {
                 return await openCache().get(scoped(key))
             } catch (error) {
-                report(`get ${scoped(key)}`, error)
+                report('get', scoped(key), error)
 
                 return undefined
             }
@@ -48,7 +49,7 @@ export function getCache({ namespace }: { namespace: string }): Cache {
 
                 await openCache().set(scoped(key), value, ttl * 1000)
             } catch (error) {
-                report(`set ${scoped(key)}`, error)
+                report('set', scoped(key), error)
             }
         },
     }
@@ -69,8 +70,9 @@ function openCache(): Keyv<unknown> {
     return cache
 }
 
-function report(operation: string, error: unknown): void {
-    console.error(`[cache] ${operation} failed:`, error)
+function report(operation: 'get' | 'set', key: string, error: unknown): void {
+    console.error(`[cache] ${operation} ${key} failed:`, error)
+    Sentry.captureException(error, { tags: { cache: operation } })
 }
 
 function toSqliteUri(databaseUri: string): string {

@@ -1,9 +1,12 @@
+import { captureException } from '@sentry/nextjs'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { Cache } from './cache'
+
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }))
 
 const dir = mkdtempSync(join(tmpdir(), 'statbox-cache-'))
 
@@ -85,6 +88,9 @@ describe('getCache', () => {
         ).resolves.toBeUndefined()
         await expect(cache.get('key')).resolves.toBeUndefined()
         expect(reported).toHaveBeenCalled()
+        expect(captureException).toHaveBeenCalledWith(expect.any(Error), {
+            tags: { cache: 'get' },
+        })
 
         reported.mockRestore()
         process.env.CACHE_DATABASE_URI = `file:${join(dir, 'cache.db')}`

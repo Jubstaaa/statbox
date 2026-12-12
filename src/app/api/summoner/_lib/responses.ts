@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/nextjs'
+
 import {
     getRiotErrorStatus,
     RiotRateLimitedError,
@@ -30,6 +32,10 @@ export function riotFailureResponse(route: string, error: unknown) {
 
     if (error instanceof RiotTimeoutError) {
         console.error(`[${route}] Riot request timed out`, { error })
+        Sentry.captureException(error, {
+            fingerprint: ['riot-timeout'],
+            tags: { route },
+        })
 
         return errorResponse(504, 'Riot API did not answer in time')
     }
@@ -38,6 +44,14 @@ export function riotFailureResponse(route: string, error: unknown) {
     if (status === 404) return errorResponse(404, 'Summoner not found')
 
     console.error(`[${route}] Riot request failed`, { error, status })
+    Sentry.captureException(error, {
+        ...(isAuthFailure(status) && { fingerprint: ['riot-auth'] }),
+        tags: { riotStatus: status ?? 'none', route },
+    })
 
     return errorResponse(502, 'Riot API request failed')
+}
+
+function isAuthFailure(status: number | undefined): boolean {
+    return status === 401 || status === 403
 }
