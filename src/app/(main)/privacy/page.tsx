@@ -36,15 +36,17 @@ export default function PrivacyPage() {
                         <p>
                             To stay inside Riot&apos;s rate limits, the server
                             keeps Riot API answers in a cache on the
-                            operator&apos;s server, keyed by Riot ID and PUUID:
-                            the Riot ID to PUUID lookup for a day, summoner data
-                            for six hours, ranked data for a day, and match
-                            details for up to 90 days per PUUID. Cached entries
-                            are not shared with anyone and are removed once they
-                            expire. Each deploy first copies the cache to a
-                            dated snapshot on the same server so a bad release
-                            can be rolled back; the newest three snapshots are
-                            kept and older ones are deleted.
+                            operator&apos;s server: the Riot ID to PUUID lookup
+                            and the PUUID to Riot ID lookup for a day (ten
+                            minutes when Riot does not know the account),
+                            summoner level and icon for six hours, and the
+                            widget data (ranked standing and recent matches) for
+                            five minutes. Match details are cached by match ID
+                            for up to 90 days; they hold the champion, kills,
+                            deaths, assists, result and PUUID of every player in
+                            that match. Cached entries are not shared with
+                            anyone and are removed once they expire. The cache
+                            is not backed up or copied anywhere else.
                         </p>
                     </PolicySection>
                     <PolicySection title="Widget links">
