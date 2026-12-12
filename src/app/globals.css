@@ -36,7 +36,6 @@
     --font-heading: var(--font-sans);
 }
 
-/* The site background behind the main layout and both error pages. */
 @utility bg-page {
     background-image:
         radial-gradient(circle at top, rgb(10 200 185 / 0.1), transparent 28%),
