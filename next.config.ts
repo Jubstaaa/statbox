@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next'
 
+import { securityHeaders } from '@jubstaa/config/security-headers'
+
 const isDev = process.env.NODE_ENV === 'development'
 
 function contentSecurityPolicy({ framable }: { framable: boolean }) {
@@ -18,18 +20,12 @@ function contentSecurityPolicy({ framable }: { framable: boolean }) {
     ].join('; ')
 }
 
-const baseHeaders = [
-    {
-        key: 'Strict-Transport-Security',
-        value: 'max-age=31536000; includeSubDomains',
-    },
-    { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    {
-        key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(), payment=()',
-    },
-]
+const { 'X-Frame-Options': frameOptions, ...sharedHeaders } = securityHeaders
+
+const baseHeaders = Object.entries({
+    ...sharedHeaders,
+    'Permissions-Policy': `${sharedHeaders['Permissions-Policy']}, payment=()`,
+}).map(([key, value]) => ({ key, value }))
 
 const nextConfig: NextConfig = {
     experimental: {
@@ -44,7 +40,7 @@ const nextConfig: NextConfig = {
                         key: 'Content-Security-Policy',
                         value: contentSecurityPolicy({ framable: false }),
                     },
-                    { key: 'X-Frame-Options', value: 'DENY' },
+                    { key: 'X-Frame-Options', value: frameOptions },
                 ],
 
                 source: '/((?!widget/).*)',
