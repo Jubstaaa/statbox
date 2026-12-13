@@ -1,6 +1,8 @@
-import { initGlitchtip } from '@jubstaa/glitchtip/next'
+import { sentryOptions } from '@/lib/sentry'
 
-initGlitchtip({
-    dsn: process.env.NEXT_PUBLIC_GLITCHTIP_DSN,
-    release: process.env.NEXT_PUBLIC_RELEASE_ID,
-})
+const dsn = process.env.NEXT_PUBLIC_GLITCHTIP_DSN
+
+if (dsn)
+    void import('@sentry/nextjs').then(({ init }) =>
+        init({ ...sentryOptions, dsn })
+    )
