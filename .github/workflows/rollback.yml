@@ -1,0 +1,31 @@
+name: Rollback
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: 'Full SHA of an earlier commit on main.'
+                type: string
+                required: true
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+            issues: write
+        with:
+            image: ghcr.io/jubstaaa/statbox
+            url: https://statbox.live
+            ci-result: skipped
+            version: ${{ inputs.version }}
+        secrets:
+            DO_HOST: ${{ secrets.DO_HOST }}
+            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
+            KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}

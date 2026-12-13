@@ -1,12 +1,10 @@
 import * as Sentry from '@sentry/nextjs'
 
-import { sentryOptions } from '@/lib/sentry'
+import { sentryServerOptions } from '@/lib/sentry'
 
 export async function register() {
-    const dsn = process.env.GLITCHTIP_DSN
-
-    if (dsn) {
-        Sentry.init({ ...sentryOptions, dsn })
+    if (sentryServerOptions.dsn) {
+        Sentry.init(sentryServerOptions)
     }
 
     if (process.env.NEXT_RUNTIME !== 'nodejs') {

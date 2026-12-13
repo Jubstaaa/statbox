@@ -1,9 +1,5 @@
-import { sentryOptions } from '@/lib/sentry'
+import { sentryClientOptions } from '@/lib/sentry'
 
-const dsn = process.env.NEXT_PUBLIC_GLITCHTIP_DSN
-
-if (dsn) {
-    void import('@sentry/nextjs').then(({ init }) =>
-        init({ ...sentryOptions, dsn })
-    )
+if (sentryClientOptions.dsn) {
+    void import('@sentry/nextjs').then(({ init }) => init(sentryClientOptions))
 }
