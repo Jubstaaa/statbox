@@ -31,7 +31,7 @@ A Next.js standalone app. The widget settings travel in the URL payload, the bui
 
 - The deployed key is a personal key: 20 calls a second and 100 every two minutes per routing value. `src/lib/riot/riot.gate.ts` enforces both with sliding windows. A cold widget costs about 25 calls (about four new widgets per region every two minutes); a warm one about two calls every five minutes (about a hundred open widgets per region). When the budget is spent the API answers `503` with `Retry-After: 30` and an open widget keeps its last data.
 - With a production key, raise `SHORT_WINDOW` and `LONG_WINDOW` in `riot.gate.ts` to the granted limits; nothing else changes.
-- Errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip); without a DSN nothing is sent.
+- Errors go to GlitchTip through `@sentry/nextjs` with the privacy options in `src/lib/sentry.ts`; without a DSN nothing is sent. The CSP also allows the Sentry EU ingest origin for the move to Sentry.
 
 ## Getting started
 
