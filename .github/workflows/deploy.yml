@@ -27,7 +27,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@195bea6c8bc6b7eb279165226ba4d474fb9a83e9 # v8.0.1
         permissions:
             contents: read
             packages: write
@@ -41,7 +41,6 @@ jobs:
             version: ${{ inputs.version }}
             build-args: |
                 NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
-                NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
         secrets:
             DO_HOST: ${{ secrets.DO_HOST }}
             DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
@@ -52,7 +51,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@195bea6c8bc6b7eb279165226ba4d474fb9a83e9 # v8.0.1
         with:
             base-urls: https://statbox.live
             wait-for-url: 60
