@@ -60,7 +60,7 @@ describe('security headers', () => {
             "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com"
         )
         expect(csp).toContain(
-            "connect-src 'self' https://cloudflareinsights.com https://errors.webgooh.tech/api/ https://*.ingest.de.sentry.io"
+            "connect-src 'self' https://cloudflareinsights.com https://*.ingest.de.sentry.io"
         )
         expect(csp).toContain("object-src 'none'")
     })
