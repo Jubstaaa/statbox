@@ -31,7 +31,8 @@ A Next.js standalone app. The widget settings travel in the URL payload, the bui
 
 - The deployed key is a personal key: 20 calls a second and 100 every two minutes per routing value. `src/lib/riot/riot.gate.ts` enforces both with sliding windows. A cold widget costs about 25 calls (about four new widgets per region every two minutes); a warm one about two calls every five minutes (about a hundred open widgets per region). When the budget is spent the API answers `503` with `Retry-After: 30` and an open widget keeps its last data.
 - With a production key, raise `SHORT_WINDOW` and `LONG_WINDOW` in `riot.gate.ts` to the granted limits; nothing else changes.
-- Errors go to Sentry (EU region, project `statbox`) through `@sentry/nextjs` with the privacy options in `src/lib/sentry.ts`; without a DSN nothing is sent. The CSP allows only the Sentry EU ingest origin for them.
+- A Cloudflare WAF rate-limiting rule on the `statbox.live` zone blocks an IP for 10 seconds after 10 requests to `/api/summoner/` in 10 seconds, so one client cannot spend the Riot budget of everyone.
+- Errors go to Sentry (EU region, project `statbox`) through `@sentry/nextjs` with the shared privacy options of `@jubstaa/config/sentry` (`src/lib/sentry.ts`); without a DSN nothing is sent. The CSP allows only the Sentry EU ingest origin for them. Browser source maps are not built, so none are served.
 
 ## Getting started
 
@@ -46,7 +47,7 @@ Put a Riot API key from [developer.riotgames.com](https://developer.riotgames.co
 
 This installs the dependencies inside the container and starts `next dev` on `http://localhost:3000`; saving a file reloads the page, and changing `package.json` or `bun.lock` restarts the container. The response cache lives in the `data` volume at `/workspace/data/statbox-cache.db`.
 
-Install the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs) once; they run in the container: `next typegen` (the `generate` script), then ESLint and Prettier on the staged files before each commit, and `typecheck` before each push:
+Install the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs) once; they run in the container: `next typegen` (the `generate` script), then ESLint and Prettier on the staged files before each commit, and `verify`, `audit` and alint before each push:
 
 ```sh
 docker compose run --rm dev bunx lefthook install
@@ -56,10 +57,11 @@ docker compose run --rm dev bunx lefthook install
 
 `.env.example` lists every variable the app reads:
 
-| Variable             | Required | Default                   | Purpose                               |
-| -------------------- | -------- | ------------------------- | ------------------------------------- |
-| `RIOT_API_KEY`       | yes      | none                      | Riot API key, server-side only        |
-| `CACHE_DATABASE_URI` | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
+| Variable                 | Required | Default                   | Purpose                               |
+| ------------------------ | -------- | ------------------------- | ------------------------------------- |
+| `RIOT_API_KEY`           | yes      | none                      | Riot API key, server-side only        |
+| `CACHE_DATABASE_URI`     | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
+| `NEXT_PUBLIC_SENTRY_DSN` | no       | none                      | Sentry DSN, inlined at build time     |
 
 ## Development
 
@@ -73,12 +75,12 @@ Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not shi
 
 ## Deployment
 
-Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), after CI passed for the same commit. A pull request runs the quality gate and Lighthouse CI, then builds, pushes, scans and attests the image under the content hash of the files it is built from, passed to the build as `RELEASE_ID` (the Sentry release), and smoke-tests the pushed image under the limits of `config/deploy.yml`. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new; a commit that changes nothing the image is built from deploys nothing. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving. After a successful deploy the same Playwright smoke test runs against https://statbox.live.
+Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), as the `deploy` job of `ci.yml` after `check` passed for the same commit. A pull request runs the quality gate and Lighthouse CI and, next to them, builds, pushes, scans and attests the image under the content hash of the files it is built from, passed to the build as `RELEASE_ID` (the Sentry release), and smoke-tests the pushed image under the limits of `config/deploy.yml`. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new; a commit that changes nothing the image is built from deploys nothing. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving. After a deploy that released a new version the same Playwright smoke test runs against https://statbox.live.
 
-To roll back, run the Deploy workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to:
+To roll back, run the Rollback workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to:
 
 ```bash
-gh workflow run deploy.yml --ref main -f version=<full-40-char-sha>
+gh workflow run rollback.yml --ref main -f version=<full-40-char-sha>
 ```
 
 The response cache in `/opt/statbox/data` is a cache only: it is not snapshotted, and deleting it costs nothing but Riot API calls.
