@@ -77,12 +77,18 @@ export default function ClassicWidget({
 }
 
 function matchResultLabel(match: MatchEntry) {
-    if (match.isRemake) return 'REMAKE'
+    if (match.isRemake) {
+        return 'REMAKE'
+    }
+
     return match.win ? 'WIN' : 'LOSS'
 }
 
 function matchResultTextClass(match: MatchEntry) {
-    if (match.isRemake) return 'text-text-subtle'
+    if (match.isRemake) {
+        return 'text-text-subtle'
+    }
+
     return match.win ? 'text-win' : 'text-loss'
 }
 

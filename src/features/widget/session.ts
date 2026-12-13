@@ -9,7 +9,9 @@ export function buildSessionTimestampFromTime(value: string, now: Date) {
         return clampSessionTimestamp(new Date(value).getTime(), now)
     }
 
-    if (!sessionClockTimeSchema.safeParse(value).success) return null
+    if (!sessionClockTimeSchema.safeParse(value).success) {
+        return null
+    }
 
     const [hours = 0, minutes = 0] = value.split(':').map(Number)
 

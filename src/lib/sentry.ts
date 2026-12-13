@@ -46,8 +46,10 @@ export function reportRenderError(error: unknown): void {
         error instanceof Error &&
         'digest' in error &&
         typeof error.digest === 'string'
-    )
+    ) {
         return
+    }
+
     void import('@sentry/nextjs').then(({ captureException }) =>
         captureException(error)
     )
@@ -55,5 +57,6 @@ export function reportRenderError(error: unknown): void {
 
 function withoutServerName(event: ErrorEvent): ErrorEvent {
     delete event.server_name
+
     return event
 }

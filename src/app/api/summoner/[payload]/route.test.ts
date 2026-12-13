@@ -137,6 +137,7 @@ describe('GET /api/summoner/[payload]', () => {
 
     it('answers 502 and logs any other upstream failure', async () => {
         const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+
         fetchRiotDataByPuuid.mockRejectedValue(new Error('socket hang up'))
 
         const response = await call(PUUID, '?region=KR')

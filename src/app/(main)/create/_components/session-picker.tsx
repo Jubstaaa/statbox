@@ -43,13 +43,16 @@ export default function CreateSessionPicker({
             <ToggleGroup
                 aria-labelledby={labelId}
                 className="flex-wrap"
-                onValueChange={value => {
-                    const option = OPTIONS.find(item => item.value === value)
-                    if (option) onModeChange(option.value)
-                }}
                 type="single"
                 value={mode}
-                variant="button">
+                variant="button"
+                onValueChange={value => {
+                    const option = OPTIONS.find(item => item.value === value)
+
+                    if (option) {
+                        onModeChange(option.value)
+                    }
+                }}>
                 {OPTIONS.map(option => (
                     <ToggleGroupItem key={option.value} value={option.value}>
                         {option.label}
@@ -68,11 +71,11 @@ export default function CreateSessionPicker({
                         className="bg-bg-base text-text border-border-secondary focus:border-accent focus-visible:ring-accent/60 h-11 w-full rounded-2xl border px-4 text-sm outline-none focus-visible:ring-2"
                         id={timeId}
                         max={maxSessionTime}
+                        type="datetime-local"
+                        value={sessionTime}
                         onChange={event => {
                             onTimeChange(event.target.value)
                         }}
-                        type="datetime-local"
-                        value={sessionTime}
                     />
                 </div>
             ) : null}

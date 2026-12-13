@@ -84,14 +84,18 @@ export function getBuilderAccount(): BuilderAccount | null {
 export function saveBuilderAccount(account: BuilderAccount) {
     const failure = write(account)
 
-    if (failure) throw new BuilderStorageError(failure.cause)
+    if (failure) {
+        throw new BuilderStorageError(failure.cause)
+    }
 }
 
 export function updateBuilderSettings(
     puuid: string,
     settings: BuilderSettings
 ): boolean {
-    if (getBuilderAccount()?.puuid !== puuid) return false
+    if (getBuilderAccount()?.puuid !== puuid) {
+        return false
+    }
 
     const failure = write({ puuid, settings })
 
@@ -113,6 +117,7 @@ export function useBuilderAccount() {
 
 function consumeWriteFailure() {
     const failure = writeFailure
+
     writeFailure = undefined
 
     return failure
@@ -135,7 +140,10 @@ function parseAccount(value: unknown): BuilderAccount | null {
 }
 
 function parseJson(raw: null | string): unknown {
-    if (raw === null) return null
+    if (raw === null) {
+        return null
+    }
+
     try {
         return JSON.parse(raw) as unknown
     } catch {
@@ -144,19 +152,26 @@ function parseJson(raw: null | string): unknown {
 }
 
 function readAccount(): BuilderAccount | null {
-    if (typeof window === 'undefined') return null
+    if (typeof window === 'undefined') {
+        return null
+    }
 
     try {
         const storage = window.localStorage
         const raw = storage.getItem(ACCOUNT_STORAGE_KEY)
 
-        if (raw !== null) return parseAccount(parseJson(raw))
+        if (raw !== null) {
+            return parseAccount(parseJson(raw))
+        }
 
         const legacy = parseAccount({
             puuid: storage.getItem(LEGACY_PUUID_STORAGE_KEY),
             settings: parseJson(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)),
         })
-        if (legacy) migrateLegacyAccount(storage, legacy)
+
+        if (legacy) {
+            migrateLegacyAccount(storage, legacy)
+        }
 
         return legacy
     } catch (error) {
@@ -167,17 +182,22 @@ function readAccount(): BuilderAccount | null {
 }
 
 function reportBlockedStorage(error: unknown) {
-    if (reportedBlockedStorage) return
+    if (reportedBlockedStorage) {
+        return
+    }
+
     reportedBlockedStorage = true
     console.warn('[builder] browser storage is unavailable:', error)
 }
 
 function write(account: BuilderAccount) {
     const previous = getBuilderAccount()
+
     consumeWriteFailure()
     useBuilderStore.setState({ account })
 
     const failure = consumeWriteFailure()
+
     if (failure) {
         useBuilderStore.setState({ account: previous })
         consumeWriteFailure()

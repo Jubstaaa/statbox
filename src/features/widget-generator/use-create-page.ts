@@ -60,7 +60,9 @@ export function useCreatePage(): CreatePageState {
         resolveSettingsView(account?.settings ?? null, maxSessionTime)
 
     useEffect(() => {
-        if (storageReady && !account) router.replace('/')
+        if (storageReady && !account) {
+            router.replace('/')
+        }
     }, [account, router, storageReady])
 
     const summonerQuery = useQuery({
@@ -84,12 +86,15 @@ export function useCreatePage(): CreatePageState {
     )
 
     function updateSettings(change: Partial<BuilderSettings>) {
-        if (!account) return
+        if (!account) {
+            return
+        }
 
         const saved = updateBuilderSettings(account.puuid, {
             ...account.settings,
             ...change,
         })
+
         setSettingsNotSaved(!saved)
     }
 
@@ -110,7 +115,9 @@ export function useCreatePage(): CreatePageState {
     }
 
     function changeSessionTime(value: string) {
-        if (buildSessionTimestampFromTime(value, new Date()) === null) return
+        if (buildSessionTimestampFromTime(value, new Date()) === null) {
+            return
+        }
 
         updateSettings({ sessionTime: value })
     }

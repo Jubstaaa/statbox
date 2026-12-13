@@ -24,7 +24,9 @@ export function resolveSettingsView(
 }
 
 export function resolveTierColor(summonerData: null | RiotData | undefined) {
-    if (!summonerData) return TIER_COLORS.UNRANKED
+    if (!summonerData) {
+        return TIER_COLORS.UNRANKED
+    }
 
     return TIER_COLORS[summonerData.tier] ?? TIER_COLORS.UNRANKED
 }

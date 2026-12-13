@@ -11,6 +11,7 @@ interface WidgetErrorProps extends WidgetFrameProps {
 export default function WidgetError({ message, style }: WidgetErrorProps) {
     const width = getWidgetWidth(style)
     const height = getWidgetHeight(style)
+
     return (
         <div
             className={cn(

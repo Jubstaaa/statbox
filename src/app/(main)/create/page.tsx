@@ -51,7 +51,7 @@ export default function CreateView() {
                 <div className="min-w-0 flex-1">
                     <PlayerSummary data={summonerData} tierColor={tierColor} />
                 </div>
-                <Button onClick={changeAccount} size="sm" variant="ghost">
+                <Button size="sm" variant="ghost" onClick={changeAccount}>
                     Change account
                 </Button>
             </Card>
@@ -69,23 +69,23 @@ export default function CreateView() {
                     style={style}
                 />
                 <CreateLayoutPicker
+                    style={style}
                     onSelect={value => {
                         updateSettings({ style: value })
                     }}
-                    style={style}
                 />
                 <CreateQueuePicker
+                    queue={queue}
                     onSelect={value => {
                         updateSettings({ queue: value })
                     }}
-                    queue={queue}
                 />
                 <CreateSessionPicker
                     maxSessionTime={maxSessionTime}
                     mode={sessionMode}
+                    sessionTime={sessionTime}
                     onModeChange={changeSessionMode}
                     onTimeChange={changeSessionTime}
-                    sessionTime={sessionTime}
                 />
             </div>
 

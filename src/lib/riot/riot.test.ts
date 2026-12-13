@@ -170,7 +170,9 @@ describe('fetchRiotDataByPuuid', () => {
             response: ['KR_1', 'KR_FLEX', 'KR_GONE'],
         })
         api.getMatch.mockImplementation(async (id: string) => {
-            if (id === 'KR_GONE') throw notFound()
+            if (id === 'KR_GONE') {
+                throw notFound()
+            }
 
             return match(id, { queueId: id === 'KR_FLEX' ? 440 : 420 })
         })
@@ -270,8 +272,12 @@ describe('fetchRiotDataByPuuid', () => {
 
     it('refetches when a cached entry no longer matches the expected shape', async () => {
         const { fetchRiotDataByPuuid } = await loadRiot()
+
         await fetchRiotDataByPuuid(PUUID, 'KR', 'solo')
-        for (const key of store.keys()) store.set(key, { stale: true })
+
+        for (const key of store.keys()) {
+            store.set(key, { stale: true })
+        }
 
         const data = await fetchRiotDataByPuuid(PUUID, 'KR', 'solo')
 

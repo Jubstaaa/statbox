@@ -75,17 +75,21 @@ describe('builder account store', () => {
             puuid: 'h'.repeat(78),
             settings: { ...SETTINGS, region: 'NA' as const },
         }
+
         saveBuilderAccount({ puuid: PUUID, settings: SETTINGS })
         const setItem = window.localStorage.setItem.bind(window.localStorage)
         let writes = 0
+
         storageSpies.push(
             vi
                 .spyOn(window.localStorage, 'setItem')
                 .mockImplementation((key: string, value: string) => {
                     writes += 1
+
                     if (writes > 1) {
                         throw new DOMException('full', 'QuotaExceededError')
                     }
+
                     setItem(key, value)
                 })
         )
@@ -149,6 +153,7 @@ describe('builder account store', () => {
                 .mockImplementation(() => {
                     throw new DOMException('full', 'QuotaExceededError')
                 })
+
             storageSpies.push(refusal)
 
             return refusal
@@ -156,6 +161,7 @@ describe('builder account store', () => {
 
         async function loadStore() {
             vi.resetModules()
+
             return import('./widget-generator.storage')
         }
 
@@ -179,8 +185,10 @@ describe('builder account store', () => {
 
         it('forgets the old keys too on disconnect', async () => {
             const refusal = seedLegacyAccountAndRefuseWrites()
+
             vi.spyOn(console, 'warn').mockImplementation(() => undefined)
             const store = await loadStore()
+
             refusal.mockRestore()
 
             store.clearBuilderAccount()

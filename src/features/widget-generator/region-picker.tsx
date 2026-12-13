@@ -24,16 +24,19 @@ export default function RegionPicker({ onSelect, value }: RegionPickerProps) {
             <ToggleGroup
                 aria-labelledby={labelId}
                 className="w-full flex-wrap"
+                type="single"
+                value={value}
                 onValueChange={value => {
                     const region = BUILDER_REGIONS.find(item => item === value)
-                    if (region) onSelect(region)
-                }}
-                type="single"
-                value={value}>
+
+                    if (region) {
+                        onSelect(region)
+                    }
+                }}>
                 {BUILDER_REGIONS.map(region => (
                     <ToggleGroupItem
-                        className="flex-1 basis-[calc(25%-0.375rem)]"
                         key={region}
+                        className="flex-1 basis-[calc(25%-0.375rem)]"
                         value={region}>
                         {region}
                     </ToggleGroupItem>

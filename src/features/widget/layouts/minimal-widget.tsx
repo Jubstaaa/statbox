@@ -80,10 +80,11 @@ export default function MinimalWidget({
                     )}
                     {recent.map(match => {
                         const resultColors = getMatchResultColors(match)
+
                         return (
                             <div
-                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-[9px] font-black"
                                 key={match.matchId}
+                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-[9px] font-black"
                                 style={{
                                     background: resultColors.bg,
                                     borderColor: resultColors.border,

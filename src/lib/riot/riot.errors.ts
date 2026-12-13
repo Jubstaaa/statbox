@@ -24,9 +24,13 @@ export class RiotTimeoutError extends Error {
 }
 
 export function getRiotErrorStatus(error: unknown): number | undefined {
-    if (typeof error !== 'object' || error === null) return undefined
-    if (!('status' in error) || typeof error.status !== 'number')
+    if (typeof error !== 'object' || error === null) {
         return undefined
+    }
+
+    if (!('status' in error) || typeof error.status !== 'number') {
+        return undefined
+    }
 
     return error.status
 }

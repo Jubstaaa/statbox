@@ -30,7 +30,10 @@ function createBudget() {
         signal: AbortSignal
     ) => {
         signal.throwIfAborted()
-        if (longWindow.queueSize > 0) throw budgetExhausted()
+
+        if (longWindow.queueSize > 0) {
+            throw budgetExhausted()
+        }
 
         return longWindow()
     })
@@ -45,7 +48,10 @@ export async function callRiot<T>(
     request: () => Promise<T>
 ): Promise<T> {
     const waiting = remainingSeconds(routing, Date.now())
-    if (waiting > 0) throw new RiotRateLimitedError(waiting)
+
+    if (waiting > 0) {
+        throw new RiotRateLimitedError(waiting)
+    }
 
     await waitForBudget(routing)
 
@@ -55,10 +61,13 @@ export async function callRiot<T>(
             milliseconds: REQUEST_TIMEOUT_MS,
         })
     } catch (error) {
-        if (!(error instanceof RateLimitError)) throw error
+        if (!(error instanceof RateLimitError)) {
+            throw error
+        }
 
         const retryAfter =
             (error.rateLimits.RetryAfter ?? 0) || DEFAULT_RETRY_AFTER_SECONDS
+
         blockedUntil.set(
             routing,
             Math.max(
@@ -79,6 +88,7 @@ function remainingSeconds(routing: string, now: number): number {
 
 async function waitForBudget(routing: string) {
     let budget = budgets.get(routing)
+
     if (!budget) {
         budget = createBudget()
         budgets.set(routing, budget)
@@ -92,6 +102,7 @@ async function waitForBudget(routing: string) {
     }
 
     const gaveUp = new AbortController()
+
     try {
         await pTimeout(budget.shortWindow(gaveUp.signal), {
             message: budgetExhausted(),

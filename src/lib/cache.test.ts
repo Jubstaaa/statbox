@@ -26,6 +26,7 @@ afterAll(() => {
 describe('getCache', () => {
     it('round-trips a value', async () => {
         const cache = getCache({ namespace: 'test' })
+
         await cache.set('key', { nested: [1, 2] }, { ttl: 60 })
 
         expect(await cache.get('key')).toEqual({ nested: [1, 2] })
@@ -39,6 +40,7 @@ describe('getCache', () => {
 
     it('treats an expired entry as absent', async () => {
         const cache = getCache({ namespace: 'test' })
+
         await cache.set('stale', 'value', { ttl: -1 })
 
         expect(await cache.get('stale')).toBeUndefined()
@@ -46,6 +48,7 @@ describe('getCache', () => {
 
     it('overwrites an existing key rather than failing on the primary key', async () => {
         const cache = getCache({ namespace: 'test' })
+
         await cache.set('dup', 'first', { ttl: 60 })
         await cache.set('dup', 'second', { ttl: 60 })
 
@@ -55,6 +58,7 @@ describe('getCache', () => {
     it('keeps namespaces apart', async () => {
         const riot = getCache({ namespace: 'riot' })
         const other = getCache({ namespace: 'other' })
+
         await riot.set('shared', 'riot-value', { ttl: 60 })
         await other.set('shared', 'other-value', { ttl: 60 })
 

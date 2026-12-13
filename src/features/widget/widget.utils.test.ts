@@ -24,16 +24,19 @@ describe('formatTierRank', () => {
 describe('getMatchResultColors', () => {
     it('returns win colors', () => {
         const result = getMatchResultColors({ isRemake: false, win: true })
+
         expect(result.color).toBe('#5ef2a2')
     })
 
     it('returns loss colors', () => {
         const result = getMatchResultColors({ isRemake: false, win: false })
+
         expect(result.color).toBe('#ff7a8a')
     })
 
     it('returns remake colors', () => {
         const result = getMatchResultColors({ isRemake: true, win: false })
+
         expect(result.color).toBe('#adc4db')
     })
 })

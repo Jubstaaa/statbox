@@ -61,7 +61,10 @@ const resolveRiotId = cachedLoader({
 
             return { puuid: response.puuid }
         } catch (error) {
-            if (isRiotNotFound(error)) return { puuid: null }
+            if (isRiotNotFound(error)) {
+                return { puuid: null }
+            }
+
             throw error
         }
     },

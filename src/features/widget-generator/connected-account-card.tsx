@@ -65,15 +65,15 @@ export default function ConnectedAccountCard({
                 {needsNewAccount ? (
                     <Button
                         className="w-full"
-                        onClick={onChangeAccount}
-                        variant="secondary">
+                        variant="secondary"
+                        onClick={onChangeAccount}>
                         Change account
                     </Button>
                 ) : (
                     <Button
                         className="w-full"
-                        onClick={onRetry}
-                        variant="secondary">
+                        variant="secondary"
+                        onClick={onRetry}>
                         Try again
                     </Button>
                 )}
@@ -99,7 +99,7 @@ export default function ConnectedAccountCard({
 
             <div className="flex flex-wrap gap-3">
                 <Button onClick={onOpenBuilder}>Open builder</Button>
-                <Button onClick={onChangeAccount} variant="secondary">
+                <Button variant="secondary" onClick={onChangeAccount}>
                     Change account
                 </Button>
             </div>

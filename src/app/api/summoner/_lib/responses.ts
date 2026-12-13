@@ -41,7 +41,10 @@ export function riotFailureResponse(route: string, error: unknown) {
     }
 
     const status = getRiotErrorStatus(error)
-    if (status === 404) return errorResponse(404, 'Summoner not found')
+
+    if (status === 404) {
+        return errorResponse(404, 'Summoner not found')
+    }
 
     console.error(`[${route}] Riot request failed`, { error, status })
     Sentry.captureException(error, {

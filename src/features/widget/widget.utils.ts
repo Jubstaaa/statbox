@@ -77,7 +77,9 @@ export function getMatchResultColors(
             color: GAME_COLORS.remake,
         }
     }
+
     const base = match.win ? GAME_COLORS.win : GAME_COLORS.loss
+
     return {
         bg: `${base}14`,
         border: `${base}2e`,

@@ -24,13 +24,17 @@ export function cachedLoader<Args extends unknown[], T>({
         async (...args: Args): Promise<T> => {
             const cacheKey = key(args)
             const hit = schema.safeParse(await cache.get(cacheKey))
-            if (hit.success) return hit.data
+
+            if (hit.success) {
+                return hit.data
+            }
 
             const value = await load(...args)
             const ttl =
                 typeof ttlSeconds === 'function'
                     ? ttlSeconds(value)
                     : ttlSeconds
+
             await cache.set(cacheKey, value, { ttl })
 
             return value

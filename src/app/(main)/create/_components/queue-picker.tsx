@@ -35,13 +35,16 @@ export default function CreateQueuePicker({
             <ToggleGroup
                 aria-labelledby={labelId}
                 className="flex-wrap"
-                onValueChange={value => {
-                    const option = OPTIONS.find(item => item.value === value)
-                    if (option) onSelect(option.value)
-                }}
                 type="single"
                 value={queue}
-                variant="button">
+                variant="button"
+                onValueChange={value => {
+                    const option = OPTIONS.find(item => item.value === value)
+
+                    if (option) {
+                        onSelect(option.value)
+                    }
+                }}>
                 {OPTIONS.map(option => (
                     <ToggleGroupItem key={option.value} value={option.value}>
                         {option.label}
