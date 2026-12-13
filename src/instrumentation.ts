@@ -4,7 +4,7 @@ import * as Sentry from '@sentry/nextjs'
 export async function register() {
     initGlitchtip({
         dsn: process.env.GLITCHTIP_DSN,
-        release: process.env.NEXT_PUBLIC_GIT_SHA,
+        release: process.env.NEXT_PUBLIC_RELEASE_ID,
     })
     if (process.env.NEXT_RUNTIME !== 'nodejs') return
 
