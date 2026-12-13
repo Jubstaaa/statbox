@@ -11,7 +11,7 @@ function contentSecurityPolicy({ framable }: { framable: boolean }) {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' blob: data:",
         "font-src 'self'",
-        "connect-src 'self' https://cloudflareinsights.com https://errors.webgooh.tech/api/ https://*.ingest.de.sentry.io",
+        "connect-src 'self' https://cloudflareinsights.com https://*.ingest.de.sentry.io",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
