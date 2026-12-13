@@ -86,7 +86,7 @@ describe('accessible markup', () => {
     })
 
     it('exposes the selected region as a checked radio', () => {
-        const html = render(<RegionPicker onSelect={noop} value="KR" />)
+        const html = render(<RegionPicker value="KR" onSelect={noop} />)
 
         expect(html).toMatch(
             /<button[^>]*role="radio"[^>]*aria-checked="true"[^>]*>KR</
@@ -95,7 +95,7 @@ describe('accessible markup', () => {
     })
 
     it('groups the region chips under a visible label', () => {
-        const html = render(<RegionPicker onSelect={noop} value="KR" />)
+        const html = render(<RegionPicker value="KR" onSelect={noop} />)
         const labelId = /<span[^>]*id="([^"]+)"[^>]*>Region<\/span>/.exec(
             html
         )?.[1]

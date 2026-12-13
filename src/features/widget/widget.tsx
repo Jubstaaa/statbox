@@ -22,8 +22,13 @@ export default function Widget({
     session,
     style,
 }: WidgetProps) {
-    if (isError) return <WidgetError message={errorMessage} style={style} />
-    if (isLoading || !data) return <WidgetLoader style={style} />
+    if (isError) {
+        return <WidgetError message={errorMessage} style={style} />
+    }
+
+    if (isLoading || !data) {
+        return <WidgetLoader style={style} />
+    }
 
     return (
         <WidgetContent

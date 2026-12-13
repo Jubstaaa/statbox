@@ -27,6 +27,7 @@ const RIOT_DATA = {
 
 function respondWith(body: unknown, status = 200) {
     const fetchMock = vi.fn(async () => Response.json(body, { status }))
+
     vi.stubGlobal('fetch', fetchMock)
 
     return fetchMock

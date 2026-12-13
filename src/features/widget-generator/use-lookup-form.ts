@@ -49,6 +49,7 @@ export function useLookupForm({ lookUp, reset }: LookupFormOptions) {
                     name: fieldErrors.name?.[0],
                     tag: fieldErrors.tag?.[0],
                 })
+
                 return
             }
 

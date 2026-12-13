@@ -24,9 +24,13 @@ export function resolveWidgetTarget(
     searchParams: URLSearchParams
 ): ResolvedWidget {
     const payload = safeDecode(segment)
-    if (!payload) return NO_TARGET
+
+    if (!payload) {
+        return NO_TARGET
+    }
 
     const decoded = decodeWidgetRoutePayload(payload)
+
     if (decoded) {
         const { puuid, queue, region, style } = decoded
 
@@ -43,7 +47,10 @@ export function resolveWidgetTarget(
         region: searchParams.get('region'),
         session: searchParams.get('session') ?? undefined,
     })
-    if (!legacy.success) return NO_TARGET
+
+    if (!legacy.success) {
+        return NO_TARGET
+    }
 
     const { session = null, ...target } = legacy.data
 

@@ -30,6 +30,7 @@ async function clickCopy() {
 describe('CreateCopyButton', () => {
     it('announces the copy and resets after two seconds', async () => {
         const writeText = vi.fn(async () => undefined)
+
         stubClipboard(writeText)
         render(<CreateCopyButton text="https://statbox.live/widget/x" />)
 

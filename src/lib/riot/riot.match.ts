@@ -57,7 +57,10 @@ export const getMatchDetail = cachedLoader({
                 queueId: info.queueId,
             }
         } catch (error) {
-            if (isRiotNotFound(error)) return null
+            if (isRiotNotFound(error)) {
+                return null
+            }
+
             throw error
         }
     },
@@ -73,10 +76,15 @@ export function toMatchEntry(
     puuid: string,
     queue: RankedQueue
 ): MatchEntry[] {
-    if (match?.queueId !== QUEUE[queue].id) return []
+    if (match?.queueId !== QUEUE[queue].id) {
+        return []
+    }
 
     const participant = match.participants.find(p => p.puuid === puuid)
-    if (!participant) return []
+
+    if (!participant) {
+        return []
+    }
 
     return [
         {

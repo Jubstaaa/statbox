@@ -48,8 +48,8 @@ function ExampleWidgetsSection() {
                 <div className="grid items-start gap-5 md:grid-cols-2">
                     {WIDGET_LAYOUTS.map(layout => (
                         <WidgetShowcaseCard
-                            description={layout.description}
                             key={layout.label}
+                            description={layout.description}
                             name={layout.label}>
                             <Widget
                                 data={EXAMPLE_SUMMONER}
@@ -78,7 +78,7 @@ function FeaturesSection() {
             </SectionHeading>
             <div className="grid gap-4 sm:grid-cols-3">
                 {FEATURE_ITEMS.map(item => (
-                    <FeatureCard item={item} key={item.title} />
+                    <FeatureCard key={item.title} item={item} />
                 ))}
             </div>
         </section>

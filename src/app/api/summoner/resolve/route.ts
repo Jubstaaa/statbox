@@ -33,13 +33,18 @@ export async function GET(request: NextRequest) {
         tag: searchParams.get('tag'),
     })
 
-    if (!parsed.success) return errorResponse(400, 'Invalid parameters')
+    if (!parsed.success) {
+        return errorResponse(400, 'Invalid parameters')
+    }
 
     const { name, region, tag } = parsed.data
 
     try {
         const puuid = await resolvePuuidByRiotId(name, tag, region)
-        if (!puuid) return errorResponse(404, 'Summoner not found')
+
+        if (!puuid) {
+            return errorResponse(404, 'Summoner not found')
+        }
 
         return jsonResponse({ puuid, region }, CACHE_CONTROL)
     } catch (error) {

@@ -1,45 +1,31 @@
 {
     "name": "statbox",
     "version": "0.1.0",
-    "license": "MIT",
     "private": true,
-    "type": "module",
-    "engines": {
-        "node": ">=26 <27"
-    },
-    "packageManager": "bun@1.4.5",
     "homepage": "https://github.com/Jubstaaa/statbox",
     "repository": {
         "type": "git",
         "url": "https://github.com/Jubstaaa/statbox.git"
     },
+    "license": "MIT",
+    "type": "module",
     "scripts": {
-        "dev": "next dev",
-        "generate": "next typegen",
+        "audit": "bun audit --audit-level=high",
         "build": "next build",
-        "start": "next start",
+        "depcruise": "depcruise --config .dependency-cruiser.ts src next.config.ts",
+        "dev": "next dev",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "generate": "next typegen",
+        "jscpd": "jscpd src",
+        "knip": "knip",
+        "lighthouse": "lhci autorun",
         "lint": "next typegen && eslint --max-warnings 0",
+        "start": "next start",
         "test": "vitest run",
         "test:watch": "vitest",
         "typecheck": "next typegen && tsc --noEmit",
-        "audit": "bun audit --audit-level=high",
-        "format": "prettier --write .",
-        "format:check": "prettier --check .",
-        "knip": "knip",
-        "jscpd": "jscpd src",
-        "depcruise": "depcruise --config .dependency-cruiser.ts src next.config.ts",
-        "lighthouse": "lhci autorun",
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
-    },
-    "knip": {
-        "ignoreDependencies": [
-            "sharp"
-        ],
-        "ignoreIssues": {
-            "src/components/ui/**": [
-                "exports"
-            ]
-        }
     },
     "dependencies": {
         "@icons-pack/react-simple-icons": "^13.16.0",
@@ -67,7 +53,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "^4.2.1",
+        "@jubstaa/config": "^5.0.0",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
@@ -86,16 +72,29 @@
         "lefthook": "^2.3.2",
         "postcss": "^8.5.33",
         "prettier": "^3.10.1",
-        "prettier-plugin-tailwindcss": "^0.8.1",
         "shadcn": "^4.24.1",
         "tailwindcss": "^4.3.5",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vitest": "^5.1.1"
     },
+    "packageManager": "bun@1.4.5",
+    "engines": {
+        "node": ">=26 <27"
+    },
     "ignoreScripts": [
         "sharp",
         "unrs-resolver"
     ],
+    "knip": {
+        "ignoreDependencies": [
+            "sharp"
+        ],
+        "ignoreIssues": {
+            "src/components/ui/**": [
+                "exports"
+            ]
+        }
+    },
     "trustedDependencies": [
         "sharp",
         "unrs-resolver"

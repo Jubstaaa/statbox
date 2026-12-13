@@ -20,6 +20,7 @@ async function startServerOn(file: string, runtime = 'nodejs') {
     vi.stubEnv('NEXT_RUNTIME', runtime)
     const { register } = await import('./instrumentation')
     const { checkCacheHealth } = await import('@/lib/cache')
+
     await register()
 
     return checkCacheHealth

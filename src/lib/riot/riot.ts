@@ -98,7 +98,10 @@ const isPuuidKnown = cachedLoader({
 
             return { known: true }
         } catch (error) {
-            if (isRiotNotFound(error)) return { known: false }
+            if (isRiotNotFound(error)) {
+                return { known: false }
+            }
+
             throw error
         }
     },
@@ -112,7 +115,10 @@ export async function fetchRiotDataByPuuid(
     queue: RankedQueue
 ): Promise<RiotData> {
     const { known } = await isPuuidKnown(puuid, region)
-    if (!known) throw new RiotNotFoundError()
+
+    if (!known) {
+        throw new RiotNotFoundError()
+    }
 
     return loadRiotData(puuid, region, queue)
 }

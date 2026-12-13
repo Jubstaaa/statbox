@@ -22,7 +22,9 @@ export async function GET(
         region: searchParams.get('region'),
     })
 
-    if (!parsed.success) return errorResponse(400, 'Invalid parameters')
+    if (!parsed.success) {
+        return errorResponse(400, 'Invalid parameters')
+    }
 
     const target = parsed.data
 

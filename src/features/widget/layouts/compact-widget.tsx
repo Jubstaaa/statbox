@@ -164,7 +164,10 @@ function CompactHeader({
 }
 
 function matchBorderColor(match: MatchEntry) {
-    if (match.isRemake) return GAME_COLORS.remake
+    if (match.isRemake) {
+        return GAME_COLORS.remake
+    }
+
     return match.win ? GAME_COLORS.win : GAME_COLORS.loss
 }
 
@@ -180,8 +183,8 @@ function RecentGames({ recent }: { recent: MatchEntry[] }) {
                 )}
                 {recent.map(match => (
                     <div
-                        className="relative h-[38px] w-[38px] overflow-hidden rounded-xl border-2 bg-[#162b42]"
                         key={match.matchId}
+                        className="relative h-[38px] w-[38px] overflow-hidden rounded-xl border-2 bg-[#162b42]"
                         style={{
                             borderColor: matchBorderColor(match),
                         }}>

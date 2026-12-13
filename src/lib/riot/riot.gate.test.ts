@@ -130,6 +130,7 @@ describe('callRiot', () => {
 
         it('does not send the 101st call within two minutes', async () => {
             const { request, results } = callMany('sea', 100)
+
             await vi.advanceTimersByTimeAsync(10_000)
             expect(request).toHaveBeenCalledTimes(100)
             expect(await Promise.all(results)).toEqual(Array(100).fill('ok'))
@@ -137,6 +138,7 @@ describe('callRiot', () => {
             const late = callRiot('sea', request).catch(
                 (caught: unknown) => caught
             )
+
             await vi.advanceTimersByTimeAsync(60_000)
 
             expect(request).toHaveBeenCalledTimes(100)
@@ -147,15 +149,18 @@ describe('callRiot', () => {
             const sentAt: number[] = []
             const request = vi.fn(async () => {
                 sentAt.push(Date.now())
+
                 return 'ok'
             })
             const start = Date.now()
 
             const first = callRiot('la1', request)
+
             await vi.advanceTimersByTimeAsync(999)
             const burst = Array.from({ length: 39 }, () =>
                 callRiot('la1', request)
             )
+
             await vi.advanceTimersByTimeAsync(1)
 
             const busiestSecond = Math.max(
@@ -165,6 +170,7 @@ describe('callRiot', () => {
                             .length
                 )
             )
+
             expect(sentAt.at(-1)).toBe(start + 1000)
             expect(busiestSecond).toBe(20)
 
@@ -174,12 +180,14 @@ describe('callRiot', () => {
 
         it('frees long-window slots only two minutes after they were used', async () => {
             const { results } = callMany('la2', 100)
+
             await vi.advanceTimersByTimeAsync(10_000)
             await Promise.all(results)
             const request = vi.fn(async () => 'ok')
 
             await vi.advanceTimersByTimeAsync(95_000)
             const late = callLate('la2', request)
+
             await vi.advanceTimersByTimeAsync(10_100)
 
             expect(request).not.toHaveBeenCalled()
@@ -188,6 +196,7 @@ describe('callRiot', () => {
 
             await vi.advanceTimersByTimeAsync(10_000)
             const freed = callLate('la2', request)
+
             await vi.advanceTimersByTimeAsync(0)
             expect(freed.isSettled()).toBe(true)
             expect(await freed.result).toBe('ok')
@@ -195,6 +204,7 @@ describe('callRiot', () => {
 
         it('answers a call the budget cannot start within 10 s as rate limited for 30 s', async () => {
             const { results } = callMany('ru', 100)
+
             await vi.advanceTimersByTimeAsync(10_000)
             await Promise.all(results)
 
@@ -206,14 +216,17 @@ describe('callRiot', () => {
             await vi.advanceTimersByTimeAsync(200)
             expect(late.isSettled()).toBe(true)
             const error = await late.result
+
             expect(error).toBeInstanceOf(RiotRateLimitedError)
             expect((error as RiotRateLimitedError).retryAfterSeconds).toBe(30)
         })
 
         it('serves a call as soon as the window has room after a burst', async () => {
             const { request, results } = callMany('vn2', 220)
+
             await vi.advanceTimersByTimeAsync(20_000)
             const outcomes = await Promise.all(results)
+
             expect(request).toHaveBeenCalledTimes(100)
             expect(
                 outcomes.filter(
@@ -223,6 +236,7 @@ describe('callRiot', () => {
 
             await vi.advanceTimersByTimeAsync(105_000)
             const next = callLate('vn2', request)
+
             await vi.advanceTimersByTimeAsync(2000)
 
             expect(next.isSettled()).toBe(true)

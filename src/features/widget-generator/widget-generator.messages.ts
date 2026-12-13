@@ -47,7 +47,9 @@ export function describeSavedAccountError(error: unknown) {
 }
 
 export function describeWidgetError(error: unknown) {
-    if (error === null) return 'Invalid widget link'
+    if (error === null) {
+        return 'Invalid widget link'
+    }
 
     switch (statusOf(error)) {
         case 400:

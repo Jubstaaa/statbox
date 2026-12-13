@@ -51,6 +51,7 @@ afterEach(() => {
 describe('useCreatePage', () => {
     it('loads the saved account in its own region and queue', async () => {
         const fetchMock = vi.fn(async () => Response.json({}))
+
         vi.stubGlobal('fetch', fetchMock)
         saveKoreanAccount()
 
@@ -95,6 +96,7 @@ describe('useCreatePage', () => {
             .mockImplementation(() => {
                 throw new DOMException('full', 'QuotaExceededError')
             })
+
         vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
         try {
@@ -107,6 +109,7 @@ describe('useCreatePage', () => {
         } finally {
             setItem.mockRestore()
         }
+
         act(() => {
             result.current.updateSettings({ queue: 'solo' })
         })
@@ -117,6 +120,7 @@ describe('useCreatePage', () => {
 
     it('sends the visitor home when no account is saved', async () => {
         const fetchMock = vi.fn()
+
         vi.stubGlobal('fetch', fetchMock)
 
         renderHook(useCreatePage, { wrapper })

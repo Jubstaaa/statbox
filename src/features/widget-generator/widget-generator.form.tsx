@@ -48,10 +48,10 @@ export default function WidgetGeneratorForm() {
     if (account) {
         return (
             <ConnectedAccountCard
+                query={connectedAccountQuery}
                 onChangeAccount={handleChangeAccount}
                 onOpenBuilder={handleOpenBuilder}
                 onRetry={handleRetryAccount}
-                query={connectedAccountQuery}
             />
         )
     }
@@ -62,20 +62,20 @@ export default function WidgetGeneratorForm() {
                 <TextField
                     error={form.formErrors.name}
                     label="Game Name"
-                    onChange={form.handleNameChange}
                     placeholder="Hide on bush"
                     value={form.name}
+                    onChange={form.handleNameChange}
                 />
                 <TextField
                     error={form.formErrors.tag}
                     label="Tag"
-                    onChange={form.handleTagChange}
                     placeholder="EUW1"
                     value={form.tag}
+                    onChange={form.handleTagChange}
                 />
             </div>
 
-            <RegionPicker onSelect={form.setRegion} value={form.region} />
+            <RegionPicker value={form.region} onSelect={form.setRegion} />
 
             {submitError ? (
                 <p

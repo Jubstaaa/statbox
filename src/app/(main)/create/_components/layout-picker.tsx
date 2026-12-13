@@ -32,14 +32,17 @@ export default function CreateLayoutPicker({
             <ToggleGroup
                 aria-labelledby={labelId}
                 className="w-full"
-                onValueChange={value => {
-                    const item = STYLES.find(entry => entry.id === value)
-                    if (item) onSelect(item.id)
-                }}
                 orientation="vertical"
                 type="single"
                 value={style}
-                variant="card">
+                variant="card"
+                onValueChange={value => {
+                    const item = STYLES.find(entry => entry.id === value)
+
+                    if (item) {
+                        onSelect(item.id)
+                    }
+                }}>
                 {STYLES.map(item => (
                     <ToggleGroupItem key={item.id} value={item.id}>
                         <span className="block text-xs font-semibold">

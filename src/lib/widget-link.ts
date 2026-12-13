@@ -66,11 +66,16 @@ export function buildWidgetUrl(payload: WidgetRoutePayload, origin: string) {
 export function decodeWidgetRoutePayload(
     payload: string
 ): null | WidgetRoutePayload {
-    if (payload.length > MAX_PAYLOAD_LENGTH) return null
+    if (payload.length > MAX_PAYLOAD_LENGTH) {
+        return null
+    }
 
     try {
         const decoded = decompressFromEncodedURIComponent(payload)
-        if (!decoded || decoded.length > MAX_DECOMPRESSED_LENGTH) return null
+
+        if (!decoded || decoded.length > MAX_DECOMPRESSED_LENGTH) {
+            return null
+        }
 
         const parsed = widgetRoutePayloadSchema.safeParse(JSON.parse(decoded))
 

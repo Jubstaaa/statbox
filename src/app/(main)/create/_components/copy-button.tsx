@@ -26,7 +26,9 @@ export default function CreateCopyButton({ text }: CopyButtonProps) {
     const [state, setState] = useState<CopyState>('idle')
 
     useEffect(() => {
-        if (state === 'idle') return
+        if (state === 'idle') {
+            return
+        }
 
         const timer = setTimeout(() => {
             setState('idle')
@@ -47,7 +49,7 @@ export default function CreateCopyButton({ text }: CopyButtonProps) {
 
     return (
         <>
-            <Button onClick={handleCopy} size="sm" variant="outline">
+            <Button size="sm" variant="outline" onClick={handleCopy}>
                 <Icon
                     aria-hidden="true"
                     className={
