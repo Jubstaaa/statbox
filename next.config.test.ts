@@ -28,6 +28,8 @@ describe('security headers', () => {
             'strict-origin-when-cross-origin'
         )
         expect(headers['permissions-policy']).toContain('camera=()')
+        expect(headers['permissions-policy']).toContain('payment=()')
+        expect(headers['cross-origin-opener-policy']).toBe('same-origin')
     })
 
     it('forbids framing of the site pages', async () => {
