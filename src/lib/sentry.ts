@@ -1,8 +1,9 @@
 import type { ErrorEvent, init } from '@sentry/nextjs'
 
-const SESSION_INTEGRATIONS = new Set([
+const DISABLED_INTEGRATIONS = new Set([
     'BrowserSession',
     'Http.Server',
+    'NextjsClientStackFrameNormalization',
     'ProcessSession',
 ])
 
@@ -35,7 +36,7 @@ export const sentryOptions = {
         'Non-Error promise rejection captured',
     ],
     integrations: integrations =>
-        integrations.filter(({ name }) => !SESSION_INTEGRATIONS.has(name)),
+        integrations.filter(({ name }) => !DISABLED_INTEGRATIONS.has(name)),
     maxBreadcrumbs: 0,
     release: process.env.NEXT_PUBLIC_RELEASE_ID,
     sendClientReports: false,
