@@ -13,7 +13,7 @@ permissions:
 
 jobs:
     deploy:
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         permissions:
             contents: read
             packages: write
