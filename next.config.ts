@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 
 import { securityHeaders } from '@jubstaa/config/security-headers'
+import { withSentryConfig } from '@sentry/nextjs/config'
 
 const isDev = process.env.NODE_ENV === 'development'
 
@@ -74,4 +75,10 @@ const nextConfig: NextConfig = {
     poweredByHeader: false,
 }
 
-export default nextConfig
+export default withSentryConfig(nextConfig, {
+    org: 'ilkerbalcilar',
+    project: 'statbox',
+    sourcemaps: { delete: true },
+    suppressOnRouterTransitionStartWarning: true,
+    telemetry: false,
+})

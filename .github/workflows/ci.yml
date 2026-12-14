@@ -38,6 +38,9 @@ jobs:
             push: true
             build-args: |
                 NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+        secrets:
+            BUILD_SECRETS: |
+                SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
 
     image-smoke:
         needs: image
@@ -169,6 +172,8 @@ jobs:
             DO_HOST: ${{ secrets.DO_HOST }}
             DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
+            BUILD_SECRETS: |
+                SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
 
     deploy-smoke:
         needs: deploy
