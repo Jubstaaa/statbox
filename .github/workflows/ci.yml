@@ -17,7 +17,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             node-version-file: .node-version
             hadolint-preset: http
@@ -32,7 +32,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             image: ghcr.io/jubstaaa/statbox
             push: true
@@ -82,7 +82,7 @@ jobs:
                       "$IMAGE_REF"
                   curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors \
                       --max-time 5 http://127.0.0.1:3003/api/health > /dev/null
-            - uses: Jubstaaa/deploy-actions/setup-hurl@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+            - uses: Jubstaaa/deploy-actions/setup-hurl@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
             - name: Smoke test
               run: hurl --test --max-time 10 --variable base=http://127.0.0.1:3003 scripts/smoke.hurl
             - name: Logs
@@ -116,7 +116,7 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             node-version-file: .node-version
             env: |
@@ -126,7 +126,7 @@ jobs:
     smoke:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             node-version-file: .node-version
             build-script: build
@@ -155,7 +155,7 @@ jobs:
     deploy:
         needs: check
         if: ${{ !cancelled() && github.event_name == 'push' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         permissions:
             contents: read
             packages: write
@@ -180,7 +180,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             base-urls: https://statbox.live
             wait-for-url: 60
