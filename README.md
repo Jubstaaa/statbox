@@ -57,11 +57,12 @@ docker compose run --rm dev bunx lefthook install
 
 `.env.example` lists every variable the app reads:
 
-| Variable                 | Required | Default                   | Purpose                               |
-| ------------------------ | -------- | ------------------------- | ------------------------------------- |
-| `RIOT_API_KEY`           | yes      | none                      | Riot API key, server-side only        |
-| `CACHE_DATABASE_URI`     | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache |
-| `NEXT_PUBLIC_SENTRY_DSN` | no       | none                      | Sentry DSN, inlined at build time     |
+| Variable                 | Required | Default                   | Purpose                                        |
+| ------------------------ | -------- | ------------------------- | ---------------------------------------------- |
+| `RIOT_API_KEY`           | yes      | none                      | Riot API key, server-side only                 |
+| `CACHE_DATABASE_URI`     | no       | `file:./statbox-cache.db` | SQLite file URL of the response cache          |
+| `NEXT_PUBLIC_SENTRY_DSN` | no       | none                      | Sentry DSN, inlined at build time              |
+| `SENTRY_AUTH_TOKEN`      | no       | none                      | Uploads source maps to Sentry during the build |
 
 ## Development
 
@@ -75,7 +76,7 @@ Lighthouse (`bun run lighthouse`) needs Chrome, which the dev image does not shi
 
 ## Deployment
 
-Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), as the `deploy` job of `ci.yml` after `check` passed for the same commit. A pull request runs the quality gate and Lighthouse CI and, next to them, builds, pushes, scans and attests the image under the content hash of the files it is built from, passed to the build as `RELEASE_ID` (the Sentry release), and smoke-tests the pushed image under the limits of `config/deploy.yml`. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new; a commit that changes nothing the image is built from deploys nothing. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving. After a deploy that released a new version the same Playwright smoke test runs against https://statbox.live.
+Production runs on the droplet with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host), released by GitHub Actions only, through the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), as the `deploy` job of `ci.yml` after `check` passed for the same commit. A pull request runs the quality gate and Lighthouse CI and, next to them, builds, pushes, scans and attests the image under the content hash of the files it is built from, passed to the build as `RELEASE_ID` (the Sentry release), uploads the browser and server source maps to that release with the `SENTRY_AUTH_TOKEN` BuildKit secret and removes the browser maps from the image, and smoke-tests the pushed image under the limits of `config/deploy.yml`. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new; a commit that changes nothing the image is built from deploys nothing. Kamal refuses to boot a pulled image whose digest differs, starts the new container next to the old one and moves kamal-proxy once `/api/health` answers; a container that never becomes healthy leaves the old one serving. After a deploy that released a new version the same Playwright smoke test runs against https://statbox.live.
 
 To roll back, run the Rollback workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to:
 
