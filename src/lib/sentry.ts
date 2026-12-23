@@ -22,6 +22,7 @@ const appOptions = {
 export const sentryServerOptions = {
     ...sentryOptions,
     ...appOptions,
+    tracesSampleRate: 0.2,
 } satisfies SentryOptions
 
 export const sentryClientOptions = {
