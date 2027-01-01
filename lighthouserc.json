@@ -3,12 +3,10 @@
         "extends": "./node_modules/@jubstaa/config/lighthouse.json",
         "assert": {},
         "collect": {
-            "startServerCommand": "bun run start",
-            "startServerReadyPattern": "Ready in",
             "url": [
-                "http://localhost:3000/",
-                "http://localhost:3000/privacy",
-                "http://localhost:3000/terms"
+                "https://statbox.live/",
+                "https://statbox.live/privacy",
+                "https://statbox.live/terms"
             ]
         }
     }
